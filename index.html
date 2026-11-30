@@ -1,1 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101b2d">
+<title>OVIE INVESTMENT COMPANY</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#101b2d;--navy2:#172943;--gold:#d7ad52;--cream:#f7f5ef;--ink:#172033;--muted:#667085;--line:#e6e8ec;--green:#067647;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--navy);color:white;padding:16px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:.04em}.brand span{color:var(--gold)}nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button,a.btn{border:0;border-radius:10px;padding:11px 15px;font-weight:700;cursor:pointer;text-decoration:none}
+button:disabled{opacity:.55;cursor:not-allowed}button.primary,.btn.primary{background:var(--gold);color:#171717}button.secondary,.btn.secondary{background:#263b58;color:white}button.danger{background:#fee4e2;color:#912018}button.good{background:#d1fadf;color:#05603a}
+main{max-width:1100px;margin:26px auto;padding:0 16px}.hero{background:linear-gradient(120deg,var(--navy),var(--navy2));color:white;border-radius:20px;padding:32px 25px;margin-bottom:20px}
+.hero h1{font-size:clamp(27px,5vw,42px);line-height:1.1;margin:0 0 12px}.hero p{max-width:680px;color:#e3e8ef}
+.notice{background:#fff7df;border:1px solid #ead69b;padding:13px 15px;border-radius:12px;color:#604b16;margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.card{background:white;border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:0 5px 18px #101b2d0a;margin-bottom:14px}
+.card h2,.card h3{margin-top:0}.price{font-size:25px;font-weight:800;color:var(--navy)}.muted{color:var(--muted)}.small{font-size:13px}
+.panel{max-width:520px;margin:22px auto}.tabs,.actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.tabs button{flex:1;background:#e9edf2;color:var(--ink)}.tabs button.active{background:var(--navy);color:white}
+label{display:block;font-weight:650;margin:11px 0 5px}input,select,textarea{width:100%;padding:11px;border:1px solid #ccd2da;border-radius:9px;font:inherit;background:white}
+form button{width:100%;margin-top:14px}.hidden{display:none!important}.row{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.status{display:inline-block;padding:4px 9px;border-radius:20px;background:#eef1f5;font-size:12px;font-weight:700}.pending{background:#fff1c2;color:#7a4d00}.approved{background:#d1fadf;color:#05603a}.rejected{background:#fee4e2;color:#912018}
+table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}th{background:#f8fafc}
+.table-wrap{overflow-x:auto}.metric{font-size:28px;font-weight:800;color:var(--navy)}.error{color:var(--red)}.success{color:var(--green)}.message{min-height:22px}
+footer{text-align:center;color:var(--muted);padding:25px 15px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">OVIE <span>INVESTMENT COMPANY</span></div>
+  <nav>
+    <a class="btn secondary" href="#packages">Packages</a>
+    <button id="navAuth" class="primary">Login / Register</button>
+    <button id="navLogout" class="secondary hidden">Log out</button>
+  </nav>
+</header>
+<main>
+<section class="hero">
+  <h1>Build with clarity.<br>Invest with care.</h1>
+  <p>Explore our business categories and access your member account securely.</p>
+  <button class="primary" id="heroAuth">Member login</button>
+</section>
 
+<div class="notice"><strong>Important:</strong> The amounts and daily figures shown here are examples only, not promised or guaranteed returns. Do not accept or send deposits until the business model, payment arrangements and applicable Nigerian regulatory requirements have been independently verified. This site does not verify bank payments or make bank transfers.</div>
+
+<section id="packages">
+  <div class="row"><h2>Business categories</h2><span class="status">Illustrative information</span></div>
+  <div class="grid">
+    <article class="card"><h3>Oil</h3><p class="muted">Energy-sector business category</p><div class="price">₦3,000</div><p>Example amount</p><p class="muted">Illustrative daily figure: ₦500*</p></article>
+    <article class="card"><h3>Gold</h3><p class="muted">Precious-metals business category</p><div class="price">₦5,000</div><p>Example amount</p><p class="muted">Illustrative daily figure: ₦1,000*</p></article>
+    <article class="card"><h3>Livestock</h3><p class="muted">Agriculture and livestock category</p><div class="price">₦10,000</div><p>Example amount</p><p class="muted">Illustrative daily figure: ₦3,000*</p></article>
+  </div>
+  <p class="small muted">*Illustrative figures only. They are not verified forecasts, contractual returns or guarantees.</p>
+</section>
+
+<section id="auth" class="card panel hidden">
+  <div class="tabs"><button id="loginTab" class="active">Member login</button><button id="registerTab">Create account</button><button id="adminTab">Admin login</button></div>
+  <form id="authForm">
+    <h2 id="formTitle">Member login</h2>
+    <label for="email">Email</label><input id="email" type="email" autocomplete="email" required>
+    <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+    <div id="registerFields" class="hidden">
+      <label for="fullName">Full name</label><input id="fullName" autocomplete="name">
+      <label for="phone">Phone number</label><input id="phone" type="tel" autocomplete="tel">
+    </div>
+    <button class="primary" type="submit" id="authSubmit">Login</button>
+    <p id="authMessage" class="message" aria-live="polite"></p>
+  </form>
+</section>
+
+<section id="memberArea" class="hidden">
+  <div class="row"><h2>Member dashboard</h2><span class="status" id="memberEmail"></span></div>
+  <div class="grid">
+    <article class="card"><h3>Profile</h3><p id="profileName">—</p><p class="muted" id="profilePhone"></p></article>
+    <article class="card"><h3>Available balance</h3><div class="metric" id="memberBalance">₦0.00</div><p class="small muted">Balance updates only after an administrator verifies and approves a transaction.</p></article>
+  </div>
+  <div class="grid">
+    <article class="card">
+      <h3>Submit a deposit request</h3>
+      <p class="small muted">Submitting a request does not mean payment has been received. Do not upload or enter card PINs, passwords or one-time codes.</p>
+      <form id="depositForm">
+        <label for="depositAmount">Amount (₦)</label><input id="depositAmount" type="number" min="1" step="0.01" required>
+        <label for="depositNote">Payment reference / note</label><input id="depositNote" maxlength="200" placeholder="Optional reference">
+        <button class="primary" type="submit">Submit deposit request</button><p id="depositMessage" class="message"></p>
+      </form>
+    </article>
+    <article class="card">
+      <h3>Request a withdrawal</h3>
+      <form id="withdrawForm">
+        <label for="withdrawAmount">Amount (₦)</label><input id="withdrawAmount" type="number" min="1" step="0.01" required>
+        <label for="bankName">Bank name</label><input id="bankName" maxlength="100" required>
+        <label for="accountName">Account name</label><input id="accountName" maxlength="150" required>
+        <label for="accountNumber">Account number</label><input id="accountNumber" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required>
+        <button class="primary" type="submit">Submit withdrawal request</button><p id="withdrawMessage" class="message"></p>
+      </form>
+    </article>
+  </div>
+  <article class="card"><h3>My transaction history</h3><div class="table-wrap"><table><thead><tr><th>Date</th><th>Type</th><th>Amount</th><th>Status</th><th>Note</th></tr></thead><tbody id="myTransactions"><tr><td colspan="5">Loading…</td></tr></tbody></table></div></article>
+</section>
+
+<section id="adminArea" class="hidden">
+  <div class="row"><h2>Administrator dashboard</h2><span class="status">Admin access verified</span></div>
+  <p id="adminEmail" class="muted"></p>
+  <div class="grid">
+    <article class="card"><div class="muted">Registered members</div><div class="metric" id="totalMembers">—</div></article>
+    <article class="card"><div class="muted">Deposit requests</div><div class="metric" id="totalDeposits">—</div></article>
+    <article class="card"><div class="muted">Withdrawal requests</div><div class="metric" id="totalWithdrawals">—</div></article>
+    <article class="card"><div class="muted">Pending transactions</div><div class="metric" id="totalPending">—</div></article>
+  </div>
+  <article class="card">
+    <div class="row"><h3>Members</h3><button class="secondary" id="refreshAdmin">Refresh data</button></div>
+    <div class="table-wrap"><table><thead><tr><th>Name</th><th>Email / User ID</th><th>Phone</th><th>Balance</th><th>Role</th></tr></thead><tbody id="membersRows"><tr><td colspan="5">Loading…</td></tr></tbody></table></div>
+  </article>
+  <article class="card">
+    <h3>Deposit and withdrawal requests</h3>
+    <p class="small muted">Only approve a deposit after independently confirming cleared funds. Approving a withdrawal updates the site's ledger; it does not send a bank transfer.</p>
+    <div class="table-wrap"><table><thead><tr><th>Date</th><th>Member</th><th>Type</th><th>Amount</th><th>Bank details / note</th><th>Status / action</th></tr></thead><tbody id="adminTransactions"><tr><td colspan="6">Loading…</td></tr></tbody></table></div>
+  </article>
+</section>
+
+<section id="help" class="card"><h3>Need help?</h3><p class="muted">Never share passwords, API secret keys, card PINs or one-time verification codes. Bank transfers must be handled through a verified payment provider or bank process.</p></section>
+</main>
+<footer>© <span id="year"></span> OVIE INVESTMENT COMPANY</footer>
+
+<script>
+/* Supabase browser key must be the publishable/anon key only. Never put a service-role secret here. */
+const SUPABASE_URL = "https://lgxouohfehtfegnarire.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_s09pvA0Bdmf0z33_jYTiWQ_NNBTELkj";
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const $ = id => document.getElementById(id);
+let mode = "login";
+let currentUser = null;
+let currentProfile = null;
+$("year").textContent = new Date().getFullYear();
+
+function message(id,text,kind=""){$(id).textContent=text;$(id).className="message "+kind;}
+function money(n){return "₦"+Number(n||0).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function statusBadge(s){const v=String(s||"pending").toLowerCase();return `<span class="status ${v}">${escapeHtml(v)}</span>`;}
+function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function showAuth(next="login"){
+  $("auth").classList.remove("hidden");$("memberArea").classList.add("hidden");$("adminArea").classList.add("hidden");
+  setMode(next);$("auth").scrollIntoView({behavior:"smooth"});
+}
+function setMode(next){
+  mode=next;
+  $("loginTab").classList.toggle("active",next==="login");
+  $("registerTab").classList.toggle("active",next==="register");
+  $("adminTab").classList.toggle("active",next==="admin");
+  $("registerFields").classList.toggle("hidden",next!=="register");
+  $("formTitle").textContent=next==="register"?"Create member account":next==="admin"?"Administrator login":"Member login";
+  $("authSubmit").textContent=next==="register"?"Create account":"Login";
+  message("authMessage","");
+}
+$("navAuth").onclick=$("heroAuth").onclick=()=>showAuth("login");
+$("loginTab").onclick=()=>setMode("login");
+$("registerTab").onclick=()=>setMode("register");
+$("adminTab").onclick=()=>setMode("admin");
+
+async function loadAccount(user){
+  currentUser=user;
+  $("auth").classList.add("hidden");$("navAuth").classList.add("hidden");$("navLogout").classList.remove("hidden");
+  $("memberEmail").textContent=user.email||"Signed in";
+  const {data:profile,error}=await client.from("profiles").select("id,full_name,phone,role,balance").eq("id",user.id).maybeSingle();
+  if(error){console.error(error);alert("Could not load your profile: "+error.message);return;}
+  if(!profile){alert("Your profile record was not found. Please contact the site administrator.");return;}
+  currentProfile=profile;
+  if(profile.role==="admin"){
+    $("memberArea").classList.add("hidden");$("adminArea").classList.remove("hidden");
+    $("adminEmail").textContent="Signed in as "+(user.email||"administrator");
+    await loadAdminData();
+  }else{
+    $("adminArea").classList.add("hidden");$("memberArea").classList.remove("hidden");
+    $("profileName").textContent=profile.full_name||"Name not added yet";
+    $("profilePhone").textContent=profile.phone||"";
+    $("memberBalance").textContent=money(profile.balance);
+    await loadMemberTransactions();
+  }
+}
+$("authForm").addEventListener("submit",async e=>{
+  e.preventDefault();$("authSubmit").disabled=true;message("authMessage","Please wait…");
+  const email=$("email").value.trim(),password=$("password").value;
+  let result;
+  if(mode==="register"){
+    result=await client.auth.signUp({email,password,options:{data:{full_name:$("fullName").value.trim(),phone:$("phone").value.trim()}}});
+    if(!result.error)message("authMessage","Registration submitted. Check your email if confirmation is enabled, then sign in.","success");
+  }else{
+    result=await client.auth.signInWithPassword({email,password});
+  }
+  $("authSubmit").disabled=false;
+  if(result.error)message("authMessage",result.error.message,"error");
+  else if(mode!=="register"&&result.data.user)await loadAccount(result.data.user);
+});
+$("navLogout").onclick=async()=>{
+  await client.auth.signOut();currentUser=null;currentProfile=null;
+  $("memberArea").classList.add("hidden");$("adminArea").classList.add("hidden");
+  $("navLogout").classList.add("hidden");$("navAuth").classList.remove("hidden");showAuth("login");
+};
+
+async function loadMemberTransactions(){
+  const {data,error}=await client.from("transactions").select("created_at,kind,amount,status,note").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(100);
+  const body=$("myTransactions");
+  if(error){body.innerHTML=`<tr><td colspan="5" class="error">${escapeHtml(error.message)}</td></tr>`;return;}
+  if(!data?.length){body.innerHTML='<tr><td colspan="5">No transactions yet.</td></tr>';return;}
+  body.innerHTML=data.map(t=>`<tr><td>${escapeHtml(new Date(t.created_at).toLocaleString())}</td><td>${escapeHtml(t.kind)}</td><td>${money(t.amount)}</td><td>${statusBadge(t.status)}</td><td>${escapeHtml(t.note||"")}</td></tr>`).join("");
+}
+async function submitTransaction(kind,amount,extra={}){
+  const payload={user_id:currentUser.id,kind,amount:Number(amount),status:"pending",member_name:currentProfile?.full_name||currentUser.email||"",...extra};
+  const {error}=await client.from("transactions").insert(payload);
+  if(error)throw error;
+  await loadMemberTransactions();
+}
+$("depositForm").addEventListener("submit",async e=>{
+  e.preventDefault();const amount=Number($("depositAmount").value);
+  if(!Number.isFinite(amount)||amount<=0){message("depositMessage","Enter a valid amount.","error");return;}
+  try{await submitTransaction("deposit",amount,{note:$("depositNote").value.trim()});message("depositMessage","Request submitted. It remains pending until the administrator verifies payment.","success");$("depositForm").reset();}
+  catch(err){message("depositMessage",err.message,"error");}
+});
+$("withdrawForm").addEventListener("submit",async e=>{
+  e.preventDefault();const amount=Number($("withdrawAmount").value);
+  if(!Number.isFinite(amount)||amount<=0){message("withdrawMessage","Enter a valid amount.","error");return;}
+  if(amount>Number(currentProfile?.balance||0)){message("withdrawMessage","The requested amount is higher than your displayed balance.","error");return;}
+  try{await submitTransaction("withdrawal",amount,{bank_name:$("bankName").value.trim(),account_name:$("accountName").value.trim(),account_number:$("accountNumber").value.trim(),note:"Withdrawal request"});message("withdrawMessage","Withdrawal request submitted for administrator review.","success");$("withdrawForm").reset();}
+  catch(err){message("withdrawMessage",err.message,"error");}
+});
+
+async function loadAdminData(){
+  $("refreshAdmin").disabled=true;
+  const [profilesResult,txResult]=await Promise.all([
+    client.from("profiles").select("id,full_name,phone,role,balance").order("created_at",{ascending:false}).limit(500),
+    client.from("transactions").select("id,user_id,member_name,kind,amount,note,status,created_at,bank_name,account_name,account_number").order("created_at",{ascending:false}).limit(500)
+  ]);
+  $("refreshAdmin").disabled=false;
+  if(profilesResult.error){$("membersRows").innerHTML=`<tr><td colspan="5" class="error">${escapeHtml(profilesResult.error.message)}</td></tr>`;}
+  else{
+    const profiles=profilesResult.data||[];
+    $("totalMembers").textContent=profiles.filter(p=>p.role!=="admin").length;
+    $("membersRows").innerHTML=profiles.length?profiles.map(p=>`<tr><td>${escapeHtml(p.full_name||"—")}</td><td><span class="small">${escapeHtml(p.id)}</span></td><td>${escapeHtml(p.phone||"—")}</td><td>${money(p.balance)}</td><td>${escapeHtml(p.role||"member")}</td></tr>`).join(""):'<tr><td colspan="5">No members found.</td></tr>';
+  }
+  if(txResult.error){$("adminTransactions").innerHTML=`<tr><td colspan="6" class="error">${escapeHtml(txResult.error.message)}</td></tr>`;return;}
+  const tx=txResult.data||[];
+  $("totalDeposits").textContent=tx.filter(t=>t.kind==="deposit").length;
+  $("totalWithdrawals").textContent=tx.filter(t=>t.kind==="withdrawal").length;
+  $("totalPending").textContent=tx.filter(t=>t.status==="pending").length;
+  $("adminTransactions").innerHTML=tx.length?tx.map(t=>{
+    const details=t.kind==="withdrawal"
+      ? `Bank: ${escapeHtml(t.bank_name||"—")}<br>Name: ${escapeHtml(t.account_name||"—")}<br>Account: ${escapeHtml(t.account_number||"—")}`
+      : escapeHtml(t.note||"—");
+    const action=t.status==="pending"
+      ? `<button class="good" onclick="decideTransaction('${escapeHtml(t.id)}','approved')">Approve</button> <button class="danger" onclick="decideTransaction('${escapeHtml(t.id)}','rejected')">Reject</button>`
+      : statusBadge(t.status);
+    return `<tr><td>${escapeHtml(new Date(t.created_at).toLocaleString())}</td><td>${escapeHtml(t.member_name||t.user_id||"—")}</td><td>${escapeHtml(t.kind)}</td><td>${money(t.amount)}</td><td>${details}</td><td>${statusBadge(t.status)}<br>${action}</td></tr>`;
+  }).join(""):'<tr><td colspan="6">No transactions found.</td></tr>';
+}
+window.decideTransaction=async(id,decision)=>{
+  const verb=decision==="approved"?"approve":"reject";
+  if(!confirm(`Are you sure you want to ${verb} this transaction? Verify the payment or withdrawal details first.`))return;
+  const {data,error}=await client.rpc("approve_transaction",{p_transaction_id:id,p_decision:decision});
+  if(error){alert("Could not process transaction: "+error.message);return;}
+  alert(data||"Transaction updated.");await loadAdminData();
+};
+$("refreshAdmin").onclick=loadAdminData;
+
+client.auth.getSession().then(({data,error})=>{
+  if(error)console.error(error);
+  if(data.session?.user)loadAccount(data.session.user);
+});
+client.auth.onAuthStateChange((_event,session)=>{
+  if(session?.user)loadAccount(session.user);
+});
+</script>
+</body>
+  </html>
