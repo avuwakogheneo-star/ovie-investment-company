@@ -237,19 +237,23 @@ function addButton(cell, label, action, danger=false) {
   cell.appendChild(button);
 }
 
+
 function showAuthMode() {
   $("authTitle").textContent = registerMode ? "Create Account" : "Welcome Back";
   $("authBtn").textContent = registerMode ? "Register" : "Login";
   $("registerFields").classList.toggle("hidden", !registerMode);
+
   $("switchText").innerHTML = registerMode
     ? 'Already have an account? <a href="#" id="switchAuth">Login here</a>'
-    : 'Don\\'t have an account? <a href="#" id="switchAuth">Register here</a>';
+    : "Don't have an account? <a href='#' id='switchAuth'>Register here</a>";
+
   $("switchAuth").addEventListener("click", e => {
     e.preventDefault();
     registerMode = !registerMode;
     showAuthMode();
   });
 }
+
 
 $("switchAuth").addEventListener("click", e => {
   e.preventDefault();
