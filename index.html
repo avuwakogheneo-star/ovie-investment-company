@@ -1,274 +1,517 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101b2d">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>OVIE INVESTMENT COMPANY</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--navy:#101b2d;--navy2:#172943;--gold:#d7ad52;--cream:#f7f5ef;--ink:#172033;--muted:#667085;--line:#e6e8ec;--green:#067647;--red:#b42318}
-*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-header{background:var(--navy);color:white;padding:16px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.brand{font-weight:800;letter-spacing:.04em}.brand span{color:var(--gold)}nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-button,a.btn{border:0;border-radius:10px;padding:11px 15px;font-weight:700;cursor:pointer;text-decoration:none}
-button:disabled{opacity:.55;cursor:not-allowed}button.primary,.btn.primary{background:var(--gold);color:#171717}button.secondary,.btn.secondary{background:#263b58;color:white}button.danger{background:#fee4e2;color:#912018}button.good{background:#d1fadf;color:#05603a}
-main{max-width:1100px;margin:26px auto;padding:0 16px}.hero{background:linear-gradient(120deg,var(--navy),var(--navy2));color:white;border-radius:20px;padding:32px 25px;margin-bottom:20px}
-.hero h1{font-size:clamp(27px,5vw,42px);line-height:1.1;margin:0 0 12px}.hero p{max-width:680px;color:#e3e8ef}
-.notice{background:#fff7df;border:1px solid #ead69b;padding:13px 15px;border-radius:12px;color:#604b16;margin:16px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.card{background:white;border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:0 5px 18px #101b2d0a;margin-bottom:14px}
-.card h2,.card h3{margin-top:0}.price{font-size:25px;font-weight:800;color:var(--navy)}.muted{color:var(--muted)}.small{font-size:13px}
-.panel{max-width:520px;margin:22px auto}.tabs,.actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.tabs button{flex:1;background:#e9edf2;color:var(--ink)}.tabs button.active{background:var(--navy);color:white}
-label{display:block;font-weight:650;margin:11px 0 5px}input,select,textarea{width:100%;padding:11px;border:1px solid #ccd2da;border-radius:9px;font:inherit;background:white}
-form button{width:100%;margin-top:14px}.hidden{display:none!important}.row{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
-.status{display:inline-block;padding:4px 9px;border-radius:20px;background:#eef1f5;font-size:12px;font-weight:700}.pending{background:#fff1c2;color:#7a4d00}.approved{background:#d1fadf;color:#05603a}.rejected{background:#fee4e2;color:#912018}
-table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}th{background:#f8fafc}
-.table-wrap{overflow-x:auto}.metric{font-size:28px;font-weight:800;color:var(--navy)}.error{color:var(--red)}.success{color:var(--green)}.message{min-height:22px}
-footer{text-align:center;color:var(--muted);padding:25px 15px}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f2f5f9;color:#172337}
+header{background:#101d32;color:white;padding:20px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header h2{margin:0;color:#f5b72b}
+main{max-width:1050px;margin:25px auto;padding:15px}
+.panel,.card{background:white;padding:22px;border-radius:12px;margin-bottom:18px;box-shadow:0 3px 14px #0000000d}
+.auth{max-width:430px;margin:55px auto}
+h2,h3{margin-top:0}
+input,select,textarea{width:100%;padding:13px;margin:8px 0 14px;border:1px solid #ccd3dd;border-radius:7px;font-size:15px}
+button{background:#d99b13;color:#101d32;border:0;padding:12px 18px;border-radius:7px;font-weight:bold;cursor:pointer;margin:4px}
+button.secondary{background:#e7edf5;color:#172337}
+button.danger{background:#b52d2d;color:white}
+button:disabled{opacity:.5;cursor:not-allowed}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+nav button{background:#e3eaf3}
+nav button.active{background:#101d32;color:white}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.stat{background:#101d32;color:white;padding:20px;border-radius:10px}
+.stat strong{display:block;font-size:25px;margin-top:10px;color:#f5b72b}
+table{width:100%;border-collapse:collapse;min-width:600px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid #e4e8ee;font-size:14px}
+.table-wrap{overflow-x:auto}
+.muted{color:#667085;font-size:14px}
+.hidden{display:none!important}
+.notice{padding:12px;background:#fff4d6;border-radius:7px;margin:12px 0;font-size:14px}
+#message{padding:12px;border-radius:7px;margin:12px 0;display:none}
+#message.error{display:block;background:#ffe5e5;color:#a00}
+#message.success{display:block;background:#e2f7e9;color:#176b34}
+.plan{border:1px solid #e1e6ed;border-radius:10px;padding:16px}
+footer{text-align:center;padding:25px;color:#778}
 </style>
 </head>
 <body>
+
 <header>
-  <div class="brand">OVIE <span>INVESTMENT COMPANY</span></div>
-  <nav>
-    <a class="btn secondary" href="#packages">Packages</a>
-    <button id="navAuth" class="primary">Login / Register</button>
-    <button id="navLogout" class="secondary hidden">Log out</button>
-  </nav>
+  <h2>OVIE INVESTMENT COMPANY</h2>
+  <button id="logoutBtn" class="secondary hidden">Logout</button>
 </header>
-<main>
-<section class="hero">
-  <h1>Build with clarity.<br>Invest with care.</h1>
-  <p>Explore our business categories and access your member account securely.</p>
-  <button class="primary" id="heroAuth">Member login</button>
-</section>
 
-<div class="notice"><strong>Important:</strong> The amounts and daily figures shown here are examples only, not promised or guaranteed returns. Do not accept or send deposits until the business model, payment arrangements and applicable Nigerian regulatory requirements have been independently verified. This site does not verify bank payments or make bank transfers.</div>
+<div id="message"></div>
 
-<section id="packages">
-  <div class="row"><h2>Business categories</h2><span class="status">Illustrative information</span></div>
-  <div class="grid">
-    <article class="card"><h3>Oil</h3><p class="muted">Energy-sector business category</p><div class="price">₦3,000</div><p>Example amount</p><p class="muted">Illustrative daily figure: ₦500*</p></article>
-    <article class="card"><h3>Gold</h3><p class="muted">Precious-metals business category</p><div class="price">₦5,000</div><p>Example amount</p><p class="muted">Illustrative daily figure: ₦1,000*</p></article>
-    <article class="card"><h3>Livestock</h3><p class="muted">Agriculture and livestock category</p><div class="price">₦10,000</div><p>Example amount</p><p class="muted">Illustrative daily figure: ₦3,000*</p></article>
+<section id="authSection" class="auth panel">
+  <h2 id="authTitle">Welcome Back</h2>
+  <p class="muted">Login or create your account to continue.</p>
+
+  <div id="registerFields" class="hidden">
+    <label>Full name</label>
+    <input id="fullName" placeholder="Enter your full name">
+    <label>Phone number</label>
+    <input id="phone" placeholder="Enter phone number">
   </div>
-  <p class="small muted">*Illustrative figures only. They are not verified forecasts, contractual returns or guarantees.</p>
+
+  <label>Email address</label>
+  <input id="email" type="email" placeholder="Enter your email">
+
+  <label>Password</label>
+  <input id="password" type="password" placeholder="Enter password">
+
+  <button id="authBtn" style="width:100%">Login</button>
+  <p id="switchText" class="muted">
+    Don't have an account?
+    <a href="#" id="switchAuth">Register here</a>
+  </p>
+  <p class="muted">New accounts may need email verification before login.</p>
 </section>
 
-<section id="auth" class="card panel hidden">
-  <div class="tabs"><button id="loginTab" class="active">Member login</button><button id="registerTab">Create account</button><button id="adminTab">Admin login</button></div>
-  <form id="authForm">
-    <h2 id="formTitle">Member login</h2>
-    <label for="email">Email</label><input id="email" type="email" autocomplete="email" required>
-    <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
-    <div id="registerFields" class="hidden">
-      <label for="fullName">Full name</label><input id="fullName" autocomplete="name">
-      <label for="phone">Phone number</label><input id="phone" type="tel" autocomplete="tel">
+<main id="dashboard" class="hidden">
+  <h2 id="welcome">My Dashboard</h2>
+  <p class="muted" id="accountEmail"></p>
+
+  <nav id="memberNav">
+    <button class="active" data-tab="home">Dashboard</button>
+    <button data-tab="plans">Investment plans</button>
+    <button data-tab="deposit">Deposit</button>
+    <button data-tab="withdraw">Withdraw</button>
+    <button data-tab="history">History</button>
+    <button class="hidden" id="adminNav" data-tab="admin">Admin</button>
+  </nav>
+
+  <section id="home" class="tab">
+    <div class="grid">
+      <div class="stat">Available balance<strong id="balance">₦0.00</strong></div>
+      <div class="stat">Total deposits<strong id="totalDeposits">₦0.00</strong></div>
+      <div class="stat">Total withdrawals<strong id="totalWithdrawals">₦0.00</strong></div>
     </div>
-    <button class="primary" type="submit" id="authSubmit">Login</button>
-    <p id="authMessage" class="message" aria-live="polite"></p>
-  </form>
-</section>
+    <div class="panel" style="margin-top:18px">
+      <h3>Account information</h3>
+      <p><b>Name:</b> <span id="profileName"></span></p>
+      <p><b>Phone:</b> <span id="profilePhone"></span></p>
+      <p><b>Account type:</b> <span id="profileRole"></span></p>
+    </div>
+  </section>
 
-<section id="memberArea" class="hidden">
-  <div class="row"><h2>Member dashboard</h2><span class="status" id="memberEmail"></span></div>
-  <div class="grid">
-    <article class="card"><h3>Profile</h3><p id="profileName">—</p><p class="muted" id="profilePhone"></p></article>
-    <article class="card"><h3>Available balance</h3><div class="metric" id="memberBalance">₦0.00</div><p class="small muted">Balance updates only after an administrator verifies and approves a transaction.</p></article>
-  </div>
-  <div class="grid">
-    <article class="card">
-      <h3>Submit a deposit request</h3>
-      <p class="small muted">Submitting a request does not mean payment has been received. Do not upload or enter card PINs, passwords or one-time codes.</p>
-      <form id="depositForm">
-        <label for="depositAmount">Amount (₦)</label><input id="depositAmount" type="number" min="1" step="0.01" required>
-        <label for="depositNote">Payment reference / note</label><input id="depositNote" maxlength="200" placeholder="Optional reference">
-        <button class="primary" type="submit">Submit deposit request</button><p id="depositMessage" class="message"></p>
-      </form>
-    </article>
-    <article class="card">
-      <h3>Request a withdrawal</h3>
-      <form id="withdrawForm">
-        <label for="withdrawAmount">Amount (₦)</label><input id="withdrawAmount" type="number" min="1" step="0.01" required>
-        <label for="bankName">Bank name</label><input id="bankName" maxlength="100" required>
-        <label for="accountName">Account name</label><input id="accountName" maxlength="150" required>
-        <label for="accountNumber">Account number</label><input id="accountNumber" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required>
-        <button class="primary" type="submit">Submit withdrawal request</button><p id="withdrawMessage" class="message"></p>
-      </form>
-    </article>
-  </div>
-  <article class="card"><h3>My transaction history</h3><div class="table-wrap"><table><thead><tr><th>Date</th><th>Type</th><th>Amount</th><th>Status</th><th>Note</th></tr></thead><tbody id="myTransactions"><tr><td colspan="5">Loading…</td></tr></tbody></table></div></article>
-</section>
+  <section id="plans" class="tab hidden">
+    <h2>Our investment categories</h2>
+    <div class="grid">
+      <div class="plan">
+        <h3>Oil Investment</h3>
+        <p>Explore our oil investment category.</p>
+        <b>Example starting amount: ₦3,000</b>
+      </div>
+      <div class="plan">
+        <h3>Gold Investment</h3>
+        <p>Explore our gold investment category.</p>
+        <b>Example starting amount: ₦5,000</b>
+      </div>
+      <div class="plan">
+        <h3>Livestock Investment</h3>
+        <p>Explore our livestock investment category.</p>
+        <b>Example starting amount: ₦10,000</b>
+      </div>
+    </div>
+    <div class="notice">Investment returns are not guaranteed. Confirm the actual terms, risks and withdrawal conditions before investing.</div>
+  </section>
 
-<section id="adminArea" class="hidden">
-  <div class="row"><h2>Administrator dashboard</h2><span class="status">Admin access verified</span></div>
-  <p id="adminEmail" class="muted"></p>
-  <div class="grid">
-    <article class="card"><div class="muted">Registered members</div><div class="metric" id="totalMembers">—</div></article>
-    <article class="card"><div class="muted">Deposit requests</div><div class="metric" id="totalDeposits">—</div></article>
-    <article class="card"><div class="muted">Withdrawal requests</div><div class="metric" id="totalWithdrawals">—</div></article>
-    <article class="card"><div class="muted">Pending transactions</div><div class="metric" id="totalPending">—</div></article>
-  </div>
-  <article class="card">
-    <div class="row"><h3>Members</h3><button class="secondary" id="refreshAdmin">Refresh data</button></div>
-    <div class="table-wrap"><table><thead><tr><th>Name</th><th>Email / User ID</th><th>Phone</th><th>Balance</th><th>Role</th></tr></thead><tbody id="membersRows"><tr><td colspan="5">Loading…</td></tr></tbody></table></div>
-  </article>
-  <article class="card">
-    <h3>Deposit and withdrawal requests</h3>
-    <p class="small muted">Only approve a deposit after independently confirming cleared funds. Approving a withdrawal updates the site's ledger; it does not send a bank transfer.</p>
-    <div class="table-wrap"><table><thead><tr><th>Date</th><th>Member</th><th>Type</th><th>Amount</th><th>Bank details / note</th><th>Status / action</th></tr></thead><tbody id="adminTransactions"><tr><td colspan="6">Loading…</td></tr></tbody></table></div>
-  </article>
-</section>
+  <section id="deposit" class="tab hidden">
+    <div class="panel">
+      <h2>Make a Deposit</h2>
+      <p class="muted">Submit your deposit details for administrator review.</p>
+      <label>Amount (₦)</label>
+      <input id="depositAmount" type="number" min="1" placeholder="Enter amount">
+      <label>Payment note or transfer reference</label>
+      <input id="depositNote" placeholder="Enter transfer reference">
+      <button id="depositBtn">Submit Deposit</button>
+    </div>
+  </section>
 
-<section id="help" class="card"><h3>Need help?</h3><p class="muted">Never share passwords, API secret keys, card PINs or one-time verification codes. Bank transfers must be handled through a verified payment provider or bank process.</p></section>
+  <section id="withdraw" class="tab hidden">
+    <div class="panel">
+      <h2>Request Withdrawal</h2>
+      <p class="muted">Withdrawal requests are subject to approval and account verification.</p>
+      <label>Amount (₦)</label>
+      <input id="withdrawAmount" type="number" min="1" placeholder="Enter amount">
+      <label>Bank name</label>
+      <input id="bankName" placeholder="Enter bank name">
+      <label>Account name</label>
+      <input id="accountName" placeholder="Enter account name">
+      <label>Account number</label>
+      <input id="accountNumber" inputmode="numeric" placeholder="Enter account number">
+      <button id="withdrawBtn">Submit Withdrawal</button>
+    </div>
+  </section>
+
+  <section id="history" class="tab hidden">
+    <div class="panel">
+      <h2>Transaction History</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Type</th><th>Amount</th><th>Status</th><th>Note</th></tr></thead>
+          <tbody id="historyRows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="admin" class="tab hidden">
+    <h2>Administrator Dashboard</h2>
+    <div class="grid">
+      <div class="stat">Registered members<strong id="memberCount">0</strong></div>
+      <div class="stat">Pending transactions<strong id="pendingCount">0</strong></div>
+    </div>
+    <div class="panel" style="margin-top:18px">
+      <h3>All transaction requests</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Member</th><th>Type</th><th>Amount</th><th>Bank details</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="adminRows"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Registered members</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Phone</th><th>Role</th><th>Balance</th></tr></thead>
+          <tbody id="memberRows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
 </main>
-<footer>© <span id="year"></span> OVIE INVESTMENT COMPANY</footer>
+
+<footer>© 2026 OVIE INVESTMENT COMPANY</footer>
 
 <script>
-/* Supabase browser key must be the publishable/anon key only. Never put a service-role secret here. */
 const SUPABASE_URL = "https://lgxouohfehtfegnarire.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_s09pvA0Bdmf0z33_jYTiWQ_NNBTELkj";
-const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-const $ = id => document.getElementById(id);
-let mode = "login";
+const SUPABASE_KEY = "sb_publishable_s09pvA0Bdmf0z33_jYTiWQ_NNBTELkj";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
 let currentUser = null;
-let currentProfile = null;
-$("year").textContent = new Date().getFullYear();
+let profile = null;
+let transactions = [];
+let registerMode = false;
 
-function message(id,text,kind=""){$(id).textContent=text;$(id).className="message "+kind;}
-function money(n){return "₦"+Number(n||0).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});}
-function statusBadge(s){const v=String(s||"pending").toLowerCase();return `<span class="status ${v}">${escapeHtml(v)}</span>`;}
-function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function showAuth(next="login"){
-  $("auth").classList.remove("hidden");$("memberArea").classList.add("hidden");$("adminArea").classList.add("hidden");
-  setMode(next);$("auth").scrollIntoView({behavior:"smooth"});
-}
-function setMode(next){
-  mode=next;
-  $("loginTab").classList.toggle("active",next==="login");
-  $("registerTab").classList.toggle("active",next==="register");
-  $("adminTab").classList.toggle("active",next==="admin");
-  $("registerFields").classList.toggle("hidden",next!=="register");
-  $("formTitle").textContent=next==="register"?"Create member account":next==="admin"?"Administrator login":"Member login";
-  $("authSubmit").textContent=next==="register"?"Create account":"Login";
-  message("authMessage","");
-}
-$("navAuth").onclick=$("heroAuth").onclick=()=>showAuth("login");
-$("loginTab").onclick=()=>setMode("login");
-$("registerTab").onclick=()=>setMode("register");
-$("adminTab").onclick=()=>setMode("admin");
+const $ = id => document.getElementById(id);
 
-async function loadAccount(user){
-  currentUser=user;
-  $("auth").classList.add("hidden");$("navAuth").classList.add("hidden");$("navLogout").classList.remove("hidden");
-  $("memberEmail").textContent=user.email||"Signed in";
-  const {data:profile,error}=await client.from("profiles").select("id,full_name,phone,role,balance").eq("id",user.id).maybeSingle();
-  if(error){console.error(error);alert("Could not load your profile: "+error.message);return;}
-  if(!profile){alert("Your profile record was not found. Please contact the site administrator.");return;}
-  currentProfile=profile;
-  if(profile.role==="admin"){
-    $("memberArea").classList.add("hidden");$("adminArea").classList.remove("hidden");
-    $("adminEmail").textContent="Signed in as "+(user.email||"administrator");
-    await loadAdminData();
-  }else{
-    $("adminArea").classList.add("hidden");$("memberArea").classList.remove("hidden");
-    $("profileName").textContent=profile.full_name||"Name not added yet";
-    $("profilePhone").textContent=profile.phone||"";
-    $("memberBalance").textContent=money(profile.balance);
-    await loadMemberTransactions();
+function showMessage(message, error=false) {
+  const box = $("message");
+  box.textContent = message;
+  box.className = error ? "error" : "success";
+  box.style.display = "block";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function clearMessage() {
+  $("message").style.display = "none";
+}
+
+function money(value) {
+  return "₦" + Number(value || 0).toLocaleString("en-NG", {
+    minimumFractionDigits:2, maximumFractionDigits:2
+  });
+}
+
+function addCell(row, value) {
+  const cell = document.createElement("td");
+  cell.textContent = value == null ? "" : String(value);
+  row.appendChild(cell);
+  return cell;
+}
+
+function addButton(cell, label, action, danger=false) {
+  const button = document.createElement("button");
+  button.textContent = label;
+  if(danger) button.className = "danger";
+  button.addEventListener("click", action);
+  cell.appendChild(button);
+}
+
+function showAuthMode() {
+  $("authTitle").textContent = registerMode ? "Create Account" : "Welcome Back";
+  $("authBtn").textContent = registerMode ? "Register" : "Login";
+  $("registerFields").classList.toggle("hidden", !registerMode);
+  $("switchText").innerHTML = registerMode
+    ? 'Already have an account? <a href="#" id="switchAuth">Login here</a>'
+    : 'Don\\'t have an account? <a href="#" id="switchAuth">Register here</a>';
+  $("switchAuth").addEventListener("click", e => {
+    e.preventDefault();
+    registerMode = !registerMode;
+    showAuthMode();
+  });
+}
+
+$("switchAuth").addEventListener("click", e => {
+  e.preventDefault();
+  registerMode = !registerMode;
+  showAuthMode();
+});
+
+$("authBtn").addEventListener("click", async () => {
+  clearMessage();
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  if(!email || !password) return showMessage("Enter your email and password.", true);
+
+  $("authBtn").disabled = true;
+
+  try {
+    if(registerMode) {
+      const fullName = $("fullName").value.trim();
+      const phone = $("phone").value.trim();
+      if(!fullName || !phone) throw new Error("Enter your full name and phone number.");
+
+      const {data,error} = await db.auth.signUp({
+        email, password,
+        options: {data:{full_name:fullName,phone:phone}}
+      });
+      if(error) throw error;
+
+      if(!data.session) {
+        showMessage("Registration submitted. Check your email to verify your account, then log in.");
+      } else {
+        showMessage("Account created successfully.");
+        await loadDashboard(data.user);
+      }
+    } else {
+      const {data,error} = await db.auth.signInWithPassword({email,password});
+      if(error) throw error;
+      await loadDashboard(data.user);
+    }
+  } catch(error) {
+    showMessage(error.message || "Something went wrong.", true);
+  } finally {
+    $("authBtn").disabled = false;
+  }
+});
+
+async function loadDashboard(user) {
+  currentUser = user;
+  const {data,error} = await db.from("profiles")
+    .select("id,full_name,phone,role,balance,created_at")
+    .eq("id",user.id).single();
+
+  if(error) throw new Error("Could not load your profile: " + error.message);
+  profile = data;
+
+  $("authSection").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+  $("logoutBtn").classList.remove("hidden");
+
+  $("welcome").textContent = "Welcome, " + (profile.full_name || "Member");
+  $("accountEmail").textContent = user.email || "";
+  $("profileName").textContent = profile.full_name || "";
+  $("profilePhone").textContent = profile.phone || "";
+  $("profileRole").textContent = profile.role || "member";
+
+  const isAdmin = profile.role === "admin";
+  $("adminNav").classList.toggle("hidden",!isAdmin);
+
+  await refreshData();
+}
+
+async function refreshData() {
+  const {data,error} = await db.from("transactions")
+    .select("*")
+    .eq("user_id",currentUser.id)
+    .order("created_at",{ascending:false});
+
+  if(error) throw new Error("Could not load transactions: " + error.message);
+  transactions = data || [];
+
+  const deposits = transactions
+    .filter(t=>t.kind==="deposit" && t.status==="approved")
+    .reduce((sum,t)=>sum+Number(t.amount),0);
+
+  const withdrawals = transactions
+    .filter(t=>t.kind==="withdrawal" && t.status==="approved")
+    .reduce((sum,t)=>sum+Number(t.amount),0);
+
+  $("balance").textContent = money(profile.balance);
+  $("totalDeposits").textContent = money(deposits);
+  $("totalWithdrawals").textContent = money(withdrawals);
+
+  $("historyRows").replaceChildren();
+  transactions.forEach(t=>{
+    const row = document.createElement("tr");
+    addCell(row,new Date(t.created_at).toLocaleString());
+    addCell(row,t.kind);
+    addCell(row,money(t.amount));
+    addCell(row,t.status);
+    addCell(row,t.note || "");
+    $("historyRows").appendChild(row);
+  });
+
+  if(profile.role==="admin") await loadAdmin();
+}
+
+async function submitTransaction(kind) {
+  clearMessage();
+  const isDeposit = kind==="deposit";
+  const amount = Number($(isDeposit?"depositAmount":"withdrawAmount").value);
+
+  if(!Number.isFinite(amount) || amount<=0)
+    return showMessage("Enter a valid amount.",true);
+
+  const record = {
+    user_id:currentUser.id,
+    member_name:profile.full_name,
+    kind,
+    amount,
+    status:"pending",
+    note:isDeposit ? $("depositNote").value.trim() : "Withdrawal request"
+  };
+
+  if(!isDeposit) {
+    record.bank_name = $("bankName").value.trim();
+    record.account_name = $("accountName").value.trim();
+    record.account_number = $("accountNumber").value.trim();
+
+    if(!record.bank_name || !record.account_name || !record.account_number)
+      return showMessage("Complete all bank details.",true);
+
+    if(amount>Number(profile.balance || 0))
+      return showMessage("Your available balance is insufficient.",true);
+  }
+
+  const button = $(isDeposit?"depositBtn":"withdrawBtn");
+  button.disabled = true;
+
+  try {
+    const {error} = await db.from("transactions").insert(record);
+    if(error) throw error;
+
+    showMessage("Your " + kind + " request has been submitted for admin approval.");
+    if(isDeposit) {
+      $("depositAmount").value="";
+      $("depositNote").value="";
+    } else {
+      $("withdrawAmount").value="";
+      $("bankName").value="";
+      $("accountName").value="";
+      $("accountNumber").value="";
+    }
+    await refreshData();
+  } catch(error) {
+    showMessage(error.message,true);
+  } finally {
+    button.disabled=false;
   }
 }
-$("authForm").addEventListener("submit",async e=>{
-  e.preventDefault();$("authSubmit").disabled=true;message("authMessage","Please wait…");
-  const email=$("email").value.trim(),password=$("password").value;
-  let result;
-  if(mode==="register"){
-    result=await client.auth.signUp({email,password,options:{data:{full_name:$("fullName").value.trim(),phone:$("phone").value.trim()}}});
-    if(!result.error)message("authMessage","Registration submitted. Check your email if confirmation is enabled, then sign in.","success");
-  }else{
-    result=await client.auth.signInWithPassword({email,password});
-  }
-  $("authSubmit").disabled=false;
-  if(result.error)message("authMessage",result.error.message,"error");
-  else if(mode!=="register"&&result.data.user)await loadAccount(result.data.user);
-});
-$("navLogout").onclick=async()=>{
-  await client.auth.signOut();currentUser=null;currentProfile=null;
-  $("memberArea").classList.add("hidden");$("adminArea").classList.add("hidden");
-  $("navLogout").classList.add("hidden");$("navAuth").classList.remove("hidden");showAuth("login");
-};
 
-async function loadMemberTransactions(){
-  const {data,error}=await client.from("transactions").select("created_at,kind,amount,status,note").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(100);
-  const body=$("myTransactions");
-  if(error){body.innerHTML=`<tr><td colspan="5" class="error">${escapeHtml(error.message)}</td></tr>`;return;}
-  if(!data?.length){body.innerHTML='<tr><td colspan="5">No transactions yet.</td></tr>';return;}
-  body.innerHTML=data.map(t=>`<tr><td>${escapeHtml(new Date(t.created_at).toLocaleString())}</td><td>${escapeHtml(t.kind)}</td><td>${money(t.amount)}</td><td>${statusBadge(t.status)}</td><td>${escapeHtml(t.note||"")}</td></tr>`).join("");
-}
-async function submitTransaction(kind,amount,extra={}){
-  const payload={user_id:currentUser.id,kind,amount:Number(amount),status:"pending",member_name:currentProfile?.full_name||currentUser.email||"",...extra};
-  const {error}=await client.from("transactions").insert(payload);
-  if(error)throw error;
-  await loadMemberTransactions();
-}
-$("depositForm").addEventListener("submit",async e=>{
-  e.preventDefault();const amount=Number($("depositAmount").value);
-  if(!Number.isFinite(amount)||amount<=0){message("depositMessage","Enter a valid amount.","error");return;}
-  try{await submitTransaction("deposit",amount,{note:$("depositNote").value.trim()});message("depositMessage","Request submitted. It remains pending until the administrator verifies payment.","success");$("depositForm").reset();}
-  catch(err){message("depositMessage",err.message,"error");}
-});
-$("withdrawForm").addEventListener("submit",async e=>{
-  e.preventDefault();const amount=Number($("withdrawAmount").value);
-  if(!Number.isFinite(amount)||amount<=0){message("withdrawMessage","Enter a valid amount.","error");return;}
-  if(amount>Number(currentProfile?.balance||0)){message("withdrawMessage","The requested amount is higher than your displayed balance.","error");return;}
-  try{await submitTransaction("withdrawal",amount,{bank_name:$("bankName").value.trim(),account_name:$("accountName").value.trim(),account_number:$("accountNumber").value.trim(),note:"Withdrawal request"});message("withdrawMessage","Withdrawal request submitted for administrator review.","success");$("withdrawForm").reset();}
-  catch(err){message("withdrawMessage",err.message,"error");}
-});
+$("depositBtn").addEventListener("click",()=>submitTransaction("deposit"));
+$("withdrawBtn").addEventListener("click",()=>submitTransaction("withdrawal"));
 
-async function loadAdminData(){
-  $("refreshAdmin").disabled=true;
-  const [profilesResult,txResult]=await Promise.all([
-    client.from("profiles").select("id,full_name,phone,role,balance").order("created_at",{ascending:false}).limit(500),
-    client.from("transactions").select("id,user_id,member_name,kind,amount,note,status,created_at,bank_name,account_name,account_number").order("created_at",{ascending:false}).limit(500)
+async function loadAdmin() {
+  const [txResult,memberResult] = await Promise.all([
+    db.from("transactions").select("*").order("created_at",{ascending:false}),
+    db.from("profiles").select("id,full_name,phone,role,balance").order("created_at",{ascending:false})
   ]);
-  $("refreshAdmin").disabled=false;
-  if(profilesResult.error){$("membersRows").innerHTML=`<tr><td colspan="5" class="error">${escapeHtml(profilesResult.error.message)}</td></tr>`;}
-  else{
-    const profiles=profilesResult.data||[];
-    $("totalMembers").textContent=profiles.filter(p=>p.role!=="admin").length;
-    $("membersRows").innerHTML=profiles.length?profiles.map(p=>`<tr><td>${escapeHtml(p.full_name||"—")}</td><td><span class="small">${escapeHtml(p.id)}</span></td><td>${escapeHtml(p.phone||"—")}</td><td>${money(p.balance)}</td><td>${escapeHtml(p.role||"member")}</td></tr>`).join(""):'<tr><td colspan="5">No members found.</td></tr>';
-  }
-  if(txResult.error){$("adminTransactions").innerHTML=`<tr><td colspan="6" class="error">${escapeHtml(txResult.error.message)}</td></tr>`;return;}
-  const tx=txResult.data||[];
-  $("totalDeposits").textContent=tx.filter(t=>t.kind==="deposit").length;
-  $("totalWithdrawals").textContent=tx.filter(t=>t.kind==="withdrawal").length;
-  $("totalPending").textContent=tx.filter(t=>t.status==="pending").length;
-  $("adminTransactions").innerHTML=tx.length?tx.map(t=>{
-    const details=t.kind==="withdrawal"
-      ? `Bank: ${escapeHtml(t.bank_name||"—")}<br>Name: ${escapeHtml(t.account_name||"—")}<br>Account: ${escapeHtml(t.account_number||"—")}`
-      : escapeHtml(t.note||"—");
-    const action=t.status==="pending"
-      ? `<button class="good" onclick="decideTransaction('${escapeHtml(t.id)}','approved')">Approve</button> <button class="danger" onclick="decideTransaction('${escapeHtml(t.id)}','rejected')">Reject</button>`
-      : statusBadge(t.status);
-    return `<tr><td>${escapeHtml(new Date(t.created_at).toLocaleString())}</td><td>${escapeHtml(t.member_name||t.user_id||"—")}</td><td>${escapeHtml(t.kind)}</td><td>${money(t.amount)}</td><td>${details}</td><td>${statusBadge(t.status)}<br>${action}</td></tr>`;
-  }).join(""):'<tr><td colspan="6">No transactions found.</td></tr>';
-}
-window.decideTransaction=async(id,decision)=>{
-  const verb=decision==="approved"?"approve":"reject";
-  if(!confirm(`Are you sure you want to ${verb} this transaction? Verify the payment or withdrawal details first.`))return;
-  const {data,error}=await client.rpc("approve_transaction",{p_transaction_id:id,p_decision:decision});
-  if(error){alert("Could not process transaction: "+error.message);return;}
-  alert(data||"Transaction updated.");await loadAdminData();
-};
-$("refreshAdmin").onclick=loadAdminData;
 
-client.auth.getSession().then(({data,error})=>{
-  if(error)console.error(error);
-  if(data.session?.user)loadAccount(data.session.user);
+  if(txResult.error) throw new Error("Admin transactions: "+txResult.error.message);
+  if(memberResult.error) throw new Error("Admin members: "+memberResult.error.message);
+
+  const allTx = txResult.data || [];
+  const members = memberResult.data || [];
+  const pending = allTx.filter(t=>t.status==="pending");
+
+  $("memberCount").textContent = members.length;
+  $("pendingCount").textContent = pending.length;
+
+  $("adminRows").replaceChildren();
+
+  allTx.forEach(t=>{
+    const row = document.createElement("tr");
+    addCell(row,t.member_name || t.user_id);
+    addCell(row,t.kind);
+    addCell(row,money(t.amount));
+    addCell(row,[t.bank_name,t.account_name,t.account_number].filter(Boolean).join(" / "));
+    addCell(row,t.status);
+
+    const actionCell = document.createElement("td");
+    if(t.status==="pending") {
+      addButton(actionCell,"Approve",()=>decideTransaction(t.id,"approved"));
+      addButton(actionCell,"Reject",()=>decideTransaction(t.id,"rejected"),true);
+    } else {
+      actionCell.textContent="No action";
+    }
+    row.appendChild(actionCell);
+    $("adminRows").appendChild(row);
+  });
+
+  $("memberRows").replaceChildren();
+  members.forEach(m=>{
+    const row=document.createElement("tr");
+    addCell(row,m.full_name);
+    addCell(row,m.phone);
+    addCell(row,m.role);
+    addCell(row,money(m.balance));
+    $("memberRows").appendChild(row);
+  });
+}
+
+async function decideTransaction(id,decision) {
+  if(!confirm("Are you sure you want to "+decision+" this transaction?")) return;
+
+  try {
+    const {error} = await db.rpc("approve_transaction",{
+      p_transaction_id:id,
+      p_decision:decision
+    });
+    if(error) throw error;
+
+    showMessage("Transaction "+decision+" successfully.");
+    await loadDashboard(currentUser);
+  } catch(error) {
+    showMessage("Could not process transaction: "+error.message,true);
+  }
+}
+
+document.querySelectorAll("[data-tab]").forEach(button=>{
+  button.addEventListener("click",()=>{
+    document.querySelectorAll(".tab").forEach(section=>section.classList.add("hidden"));
+    document.querySelectorAll("[data-tab]").forEach(b=>b.classList.remove("active"));
+    $(button.dataset.tab).classList.remove("hidden");
+    button.classList.add("active");
+  });
 });
-client.auth.onAuthStateChange((_event,session)=>{
-  if(session?.user)loadAccount(session.user);
+
+$("logoutBtn").addEventListener("click",async()=>{
+  await db.auth.signOut();
+  currentUser=null;
+  profile=null;
+  $("dashboard").classList.add("hidden");
+  $("logoutBtn").classList.add("hidden");
+  $("authSection").classList.remove("hidden");
+  registerMode=false;
+  showAuthMode();
+  clearMessage();
 });
+
+async function start() {
+  const {data,error}=await db.auth.getSession();
+  if(error) return showMessage(error.message,true);
+  if(data.session) {
+    try {
+      await loadDashboard(data.session.user);
+    } catch(error) {
+      showMessage(error.message,true);
+    }
+  }
+}
+showAuthMode();
+start();
 </script>
 </body>
-  </html>
+</html>
