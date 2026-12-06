@@ -212,7 +212,7 @@ function showAuthMode(){
   $("authTitle").textContent=registerMode?"Create Account":"Welcome Back";
   $("authBtn").textContent=registerMode?"Register":"Login";
   $("registerFields").classList.toggle("hidden",!registerMode);
-  $("switchText").innerHTML=registerMode?'Already have an account? <a href="#" id="switchAuth">Login here</a>':'Don\\'t have an account? <a href="#" id="switchAuth">Register here</a>';
+  $("switchText").innerHTML=registerMode?'Already have an account? <a href="#" id="switchAuth">Login here</a>':"Don&#39;t have an account? <a href=\"#\" id=\"switchAuth\">Register here</a>";
   $("switchAuth").addEventListener("click",e=>{e.preventDefault();registerMode=!registerMode;showAuthMode();});
 }
 $("authBtn").addEventListener("click",async()=>{
