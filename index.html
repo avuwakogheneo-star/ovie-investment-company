@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -26,8 +25,8 @@ nav button.active{background:#101d32;color:white}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
 .stat{background:#101d32;color:white;padding:20px;border-radius:10px}
 .stat strong{display:block;font-size:25px;margin-top:10px;color:#f5b72b}
-table{width:100%;border-collapse:collapse;min-width:600px}
-th,td{text-align:left;padding:12px;border-bottom:1px solid #e4e8ee;font-size:14px}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid #e4e8ee;font-size:14px;vertical-align:top}
 .table-wrap{overflow-x:auto}
 .muted{color:#667085;font-size:14px}
 .hidden{display:none!important}
@@ -42,6 +41,8 @@ th,td{text-align:left;padding:12px;border-bottom:1px solid #e4e8ee;font-size:14p
 .bank-detail{padding:10px 0;border-bottom:1px solid #35445a}
 .bank-detail strong{display:block;color:#f5b72b;margin-top:5px;font-size:17px;overflow-wrap:anywhere}
 .copy-btn{background:#f5b72b;color:#101d32;margin-top:14px}
+.support-link{display:inline-block;text-decoration:none;background:#168a4a;color:white;padding:13px 18px;border-radius:7px;font-weight:bold;margin:5px 5px 5px 0}
+.group-link{background:#101d32}
 footer{text-align:center;padding:25px;color:#778}
 </style>
 </head>
@@ -67,15 +68,10 @@ footer{text-align:center;padding:25px;color:#778}
 
 <label>Email address</label>
 <input id="email" type="email" placeholder="Enter your email">
-
 <label>Password</label>
 <input id="password" type="password" placeholder="Enter password">
-
 <button id="authBtn" style="width:100%">Login</button>
-<p id="switchText" class="muted">
-Don't have an account?
-<a href="#" id="switchAuth">Register here</a>
-</p>
+<p id="switchText" class="muted">Don't have an account? <a href="#" id="switchAuth">Register here</a></p>
 <p class="muted">New accounts may need email verification before login.</p>
 </section>
 
@@ -89,6 +85,7 @@ Don't have an account?
 <button data-tab="deposit">Deposit</button>
 <button data-tab="withdraw">Withdraw</button>
 <button data-tab="history">History</button>
+<button data-tab="customerCenter">Customer Center</button>
 <button class="hidden" id="adminNav" data-tab="admin">Admin</button>
 </nav>
 
@@ -98,7 +95,6 @@ Don't have an account?
 <div class="stat">Total deposits<strong id="totalDeposits">₦0.00</strong></div>
 <div class="stat">Total withdrawals<strong id="totalWithdrawals">₦0.00</strong></div>
 </div>
-
 <div class="panel" style="margin-top:18px">
 <h3>Account information</h3>
 <p><b>Name:</b> <span id="profileName"></span></p>
@@ -109,160 +105,82 @@ Don't have an account?
 
 <section id="plans" class="tab hidden">
 <h2>Our investment categories</h2>
-
 <div class="grid">
-
-<div class="plan">
-<h3>Oil Investment</h3>
-<p>Explore our oil investment category.</p>
-<b>Investment amount: ₦3,000</b>
-<button data-invest="3000" data-plan="Oil">Invest Now</button>
+<div class="plan"><h3>Oil Investment</h3><p>Explore our oil investment category.</p><b>Investment amount: ₦3,000</b><button data-invest="3000" data-plan="Oil">Invest Now</button></div>
+<div class="plan"><h3>Gold Investment</h3><p>Explore our gold investment category.</p><b>Investment amount: ₦5,000</b><button data-invest="5000" data-plan="Gold">Invest Now</button></div>
+<div class="plan"><h3>Livestock Investment</h3><p>Explore our livestock investment category.</p><b>Investment amount: ₦10,000</b><button data-invest="10000" data-plan="Livestock">Invest Now</button></div>
 </div>
-
-<div class="plan">
-<h3>Gold Investment</h3>
-<p>Explore our gold investment category.</p>
-<b>Investment amount: ₦5,000</b>
-<button data-invest="5000" data-plan="Gold">Invest Now</button>
-</div>
-
-<div class="plan">
-<h3>Livestock Investment</h3>
-<p>Explore our livestock investment category.</p>
-<b>Investment amount: ₦10,000</b>
-<button data-invest="10000" data-plan="Livestock">Invest Now</button>
-</div>
-
-</div>
-
-<div class="notice">
-Please review the investment terms, risks and withdrawal conditions before making any payment. Returns are not guaranteed.
-</div>
+<div class="notice">Please review the investment terms, risks and withdrawal conditions before making any payment. Returns are not guaranteed.</div>
 </section>
 
 <section id="deposit" class="tab hidden">
 <div class="panel">
 <h2>Make a Deposit</h2>
 <p class="muted">Transfer to the official company account below.</p>
-
 <div class="bank-box">
 <h3>Company Payment Account</h3>
-
-<div class="bank-detail">
-Bank Name
-<strong>OPay</strong>
-</div>
-
-<div class="bank-detail">
-Account Number
-<strong id="companyAccountNumber">08025741624</strong>
-</div>
-
-<div class="bank-detail">
-Account Name
-<strong>OVIE AVUWAKOGHENE MATTHEW</strong>
-</div>
-
+<div class="bank-detail">Bank Name<strong>OPay</strong></div>
+<div class="bank-detail">Account Number<strong id="companyAccountNumber">9063816906</strong></div>
+<div class="bank-detail">Account Name<strong>Benson avuwakoghene Akpolile</strong></div>
 <button class="copy-btn" id="copyAccountBtn">Copy Account Number</button>
-<p class="muted" style="color:#dce4ef">
-Please verify the account name and details before transferring.
-</p>
+<p class="muted" style="color:#dce4ef">Please confirm the account details before transferring.</p>
 </div>
-
-<div class="notice">
-<strong>IMPORTANT NOTICE</strong><br>
-Deposit requests usually take approximately 20 to 30 minutes to be reviewed and approved by the administrator. Your deposit will remain pending until it has been reviewed.
-</div>
-
-<label>Amount (₦)</label>
-<input id="depositAmount" type="number" min="1" placeholder="Enter amount">
-
-<label>Your full bank name</label>
-<input id="depositNote" placeholder="Enter the full name of your bank">
-
-<button id="depositBtn">Submit Deposit</button>
+<div class="notice"><strong>IMPORTANT</strong><br>Your deposit will remain pending until the administrator checks that the transfer has arrived in the company bank account. Submitting a request does not automatically credit your wallet.</div>
+<label>Amount transferred (₦)</label>
+<input id="depositAmount" type="number" min="1" step="0.01" placeholder="Enter amount transferred">
+<label>Sender's full account name</label>
+<input id="depositSenderName" autocomplete="name" placeholder="Name shown on the sending bank account">
+<label>Bank transferred from</label>
+<input id="depositBankName" placeholder="Enter bank name, e.g. OPay, GTBank, Access Bank">
+<button id="depositBtn">Submit Deposit Request</button>
+<p class="muted">Only the sender's name and sending bank are required. No receipt, sender account number or transfer reference is requested.</p>
 </div>
 </section>
 
 <section id="withdraw" class="tab hidden">
 <div class="panel">
 <h2>Request Withdrawal</h2>
-
-<div class="notice">
-<strong>IMPORTANT NOTICE</strong><br>
-Withdrawal requests usually take approximately 20 to 30 minutes to be reviewed and approved by the administrator. Your request will remain pending until it has been reviewed.
-</div>
-
+<div class="notice"><strong>IMPORTANT NOTICE</strong><br>Withdrawal requests remain pending until reviewed and approved by the administrator.</div>
 <p class="muted">Withdrawal requests are subject to approval and account verification.</p>
-
-<label>Amount (₦)</label>
-<input id="withdrawAmount" type="number" min="1" placeholder="Enter amount">
-
-<label>Bank name</label>
-<input id="bankName" placeholder="Enter bank name">
-
-<label>Account name</label>
-<input id="accountName" placeholder="Enter account name">
-
-<label>Account number</label>
-<input id="accountNumber" inputmode="numeric" placeholder="Enter account number">
-
+<label>Amount (₦)</label><input id="withdrawAmount" type="number" min="1" placeholder="Enter amount">
+<label>Bank name</label><input id="bankName" placeholder="Enter bank name">
+<label>Account name</label><input id="accountName" placeholder="Enter account name">
+<label>Account number</label><input id="accountNumber" inputmode="numeric" placeholder="Enter account number">
 <button id="withdrawBtn">Submit Withdrawal</button>
 </div>
 </section>
 
 <section id="history" class="tab hidden">
+<div class="panel"><h2>Transaction History</h2><div class="table-wrap"><table><thead><tr><th>Date</th><th>Type</th><th>Amount</th><th>Status</th><th>Note</th></tr></thead><tbody id="historyRows"></tbody></table></div></div>
+</section>
+
+<section id="customerCenter" class="tab hidden">
 <div class="panel">
-<h2>Transaction History</h2>
-<div class="table-wrap">
-<table>
-<thead>
-<tr><th>Date</th><th>Type</th><th>Amount</th><th>Status</th><th>Note</th></tr>
-</thead>
-<tbody id="historyRows"></tbody>
-</table>
-</div>
+<h2>Customer Center</h2>
+<p>Need help with your account, deposit or withdrawal? Contact our customer support team on WhatsApp.</p>
+<a class="support-link" href="https://wa.link/cjvwrt" target="_blank" rel="noopener noreferrer">Contact Customer Support on WhatsApp</a>
+<hr style="border:0;border-top:1px solid #e4e8ee;margin:22px 0">
+<h3>Join Our WhatsApp Community</h3>
+<p class="muted">Join the Ovie Investment Company WhatsApp group for community updates.</p>
+<a class="support-link group-link" href="https://chat.whatsapp.com/G8QCd2hKo4T2hkXFV7ldCn?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener noreferrer">Join WhatsApp Group</a>
 </div>
 </section>
 
 <section id="admin" class="tab hidden">
 <h2>Administrator Dashboard</h2>
-
 <div class="grid">
 <div class="stat">Registered members<strong id="memberCount">0</strong></div>
 <div class="stat">Pending transactions<strong id="pendingCount">0</strong></div>
 </div>
-
 <div class="panel" style="margin-top:18px">
 <h3>All transaction requests</h3>
-<div class="table-wrap">
-<table>
-<thead>
-<tr>
-<th>Member</th>
-<th>Type</th>
-<th>Amount</th>
-<th>Bank details / note</th>
-<th>Status</th>
-<th>Action</th>
-</tr>
-</thead>
+<p class="muted">For deposits, check the sender's full account name and the bank they transferred from against your bank statement before approving.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Customer</th><th>Type</th><th>Amount</th><th>Sender's full name</th><th>Bank transferred from</th><th>Withdrawal bank details</th><th>Status</th><th>Action</th></tr></thead>
 <tbody id="adminRows"></tbody>
-</table>
+</table></div>
 </div>
-</div>
-
-<div class="panel">
-<h3>Registered members</h3>
-<div class="table-wrap">
-<table>
-<thead>
-<tr><th>Name</th><th>Phone</th><th>Role</th><th>Balance</th></tr>
-</thead>
-<tbody id="memberRows"></tbody>
-</table>
-</div>
-</div>
+<div class="panel"><h3>Registered members</h3><div class="table-wrap"><table><thead><tr><th>Name</th><th>Phone</th><th>Role</th><th>Balance</th></tr></thead><tbody id="memberRows"></tbody></table></div></div>
 </section>
 </main>
 
@@ -271,416 +189,209 @@ Withdrawal requests usually take approximately 20 to 30 minutes to be reviewed a
 <script>
 const SUPABASE_URL = "https://lgxouohfehtfegnarire.supabase.co";
 const SUPABASE_KEY = "sb_publishable_s09pvA0Bdmf0z33_jYTiWQ_NNBTELkj";
-
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const COMPANY_ACCOUNT = "08025741624";
-
+const COMPANY_ACCOUNT = "9063816906";
 let currentUser = null;
 let profile = null;
 let transactions = [];
 let registerMode = false;
-
 const $ = id => document.getElementById(id);
 
 function showMessage(message,error=false) {
-const box = $("message");
-box.textContent = message;
-box.className = error ? "error" : "success";
-box.style.display = "block";
-window.scrollTo({top:0,behavior:"smooth"});
+  const box=$("message"); box.textContent=message;
+  box.className=error?"error":"success"; box.style.display="block";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function clearMessage(){ $("message").style.display="none"; }
+function money(value){ return "₦"+Number(value||0).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function addCell(row,value){
+  const cell=document.createElement("td"); cell.textContent=value==null?"":String(value); row.appendChild(cell); return cell;
+}
+function addButton(cell,label,action,danger=false){
+  const button=document.createElement("button"); button.textContent=label;
+  if(danger)button.className="danger"; button.addEventListener("click",action); cell.appendChild(button);
+}
+function showTab(tabName){
+  document.querySelectorAll(".tab").forEach(s=>s.classList.add("hidden"));
+  document.querySelectorAll("[data-tab]").forEach(b=>b.classList.remove("active"));
+  $(tabName).classList.remove("hidden");
+  const active=document.querySelector('[data-tab="'+tabName+'"]'); if(active)active.classList.add("active");
+  window.scrollTo({top:0,behavior:"smooth"});
 }
 
-function clearMessage() {
-$("message").style.display = "none";
-}
-
-function money(value) {
-return "₦" + Number(value || 0).toLocaleString("en-NG",{
-minimumFractionDigits:2,
-maximumFractionDigits:2
-});
-}
-
-function addCell(row,value) {
-const cell = document.createElement("td");
-cell.textContent = value == null ? "" : String(value);
-row.appendChild(cell);
-return cell;
-}
-
-function addButton(cell,label,action,danger=false) {
-const button = document.createElement("button");
-button.textContent = label;
-if(danger) button.className = "danger";
-button.addEventListener("click",action);
-cell.appendChild(button);
-}
-
-function showTab(tabName) {
-document.querySelectorAll(".tab").forEach(section=>{
-section.classList.add("hidden");
-});
-
-document.querySelectorAll("[data-tab]").forEach(button=>{
-button.classList.remove("active");
-});
-
-$(tabName).classList.remove("hidden");
-
-const activeButton = document.querySelector('[data-tab="'+tabName+'"]');
-if(activeButton) activeButton.classList.add("active");
-
-window.scrollTo({top:0,behavior:"smooth"});
-}
-
-// INVESTMENT BUTTONS
+// Existing investment buttons currently collect a deposit request; purchase processing
+// must be connected to a verified database purchase function before enabling wallet deductions.
 document.querySelectorAll("[data-invest]").forEach(button=>{
-button.addEventListener("click",()=>{
-const amount = button.dataset.invest;
-const plan = button.dataset.plan;
-
-$("depositAmount").value = amount;
-showTab("deposit");
-
-showMessage(
-plan + " investment selected. Please review the payment account and submit your deposit request."
-);
-});
+  button.addEventListener("click",()=>{
+    $("depositAmount").value=button.dataset.invest;
+    showTab("deposit");
+    showMessage(button.dataset.plan+" selected. Make a deposit first; after your deposit is approved, the purchase process can be completed.");
+  });
 });
 
-// COPY COMPANY ACCOUNT NUMBER
 $("copyAccountBtn").addEventListener("click",async()=>{
-try {
-await navigator.clipboard.writeText(COMPANY_ACCOUNT);
-showMessage("Company account number copied successfully.");
-} catch(error) {
-const field = document.createElement("textarea");
-field.value = COMPANY_ACCOUNT;
-document.body.appendChild(field);
-field.select();
-const copied = document.execCommand("copy");
-field.remove();
-
-if(copied) {
-showMessage("Company account number copied successfully.");
-} else {
-showMessage("Please copy the account number manually: "+COMPANY_ACCOUNT,true);
-}
-}
+  try{ await navigator.clipboard.writeText(COMPANY_ACCOUNT); showMessage("Company account number copied."); }
+  catch(e){
+    const field=document.createElement("textarea"); field.value=COMPANY_ACCOUNT; document.body.appendChild(field);
+    field.select(); const ok=document.execCommand("copy"); field.remove();
+    showMessage(ok?"Company account number copied.":"Please copy the account number manually: "+COMPANY_ACCOUNT,!ok);
+  }
 });
 
-function showAuthMode() {
-$("authTitle").textContent = registerMode ? "Create Account" : "Welcome Back";
-$("authBtn").textContent = registerMode ? "Register" : "Login";
-$("registerFields").classList.toggle("hidden",!registerMode);
-
-$("switchText").innerHTML = registerMode
-? 'Already have an account? <a href="#" id="switchAuth">Login here</a>'
-: "Don't have an account? <a href='#' id='switchAuth'>Register here</a>";
-
-$("switchAuth").addEventListener("click",e=>{
-e.preventDefault();
-registerMode = !registerMode;
-showAuthMode();
-});
+function showAuthMode(){
+  $("authTitle").textContent=registerMode?"Create Account":"Welcome Back";
+  $("authBtn").textContent=registerMode?"Register":"Login";
+  $("registerFields").classList.toggle("hidden",!registerMode);
+  $("switchText").innerHTML=registerMode
+    ?'Already have an account? <a href="#" id="switchAuth">Login here</a>'
+    :'Don\'t have an account? <a href="#" id="switchAuth">Register here</a>';
+  $("switchAuth").addEventListener("click",e=>{e.preventDefault();registerMode=!registerMode;showAuthMode();});
 }
-
-$("switchAuth").addEventListener("click",e=>{
-e.preventDefault();
-registerMode = !registerMode;
-showAuthMode();
-});
-
 $("authBtn").addEventListener("click",async()=>{
-clearMessage();
-
-const email = $("email").value.trim();
-const password = $("password").value;
-
-if(!email || !password)
-return showMessage("Enter your email and password.",true);
-
-$("authBtn").disabled = true;
-
-try {
-if(registerMode) {
-const fullName = $("fullName").value.trim();
-const phone = $("phone").value.trim();
-
-if(!fullName || !phone)
-throw new Error("Enter your full name and phone number.");
-
-const {data,error} = await db.auth.signUp({
-email,
-password,
-options:{data:{full_name:fullName,phone:phone}}
+  clearMessage(); const email=$("email").value.trim(), password=$("password").value;
+  if(!email||!password)return showMessage("Enter your email and password.",true);
+  $("authBtn").disabled=true;
+  try{
+    if(registerMode){
+      const fullName=$("fullName").value.trim(), phone=$("phone").value.trim();
+      if(!fullName||!phone)throw new Error("Enter your full name and phone number.");
+      const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:fullName,phone}}});
+      if(error)throw error;
+      if(!data.session)showMessage("Registration submitted. Check your email to verify your account, then log in.");
+      else{showMessage("Account created successfully.");await loadDashboard(data.user);}
+    }else{
+      const {data,error}=await db.auth.signInWithPassword({email,password});
+      if(error)throw error; await loadDashboard(data.user);
+    }
+  }catch(error){showMessage(error.message||"Something went wrong.",true);}
+  finally{$("authBtn").disabled=false;}
 });
 
-if(error) throw error;
-
-if(!data.session) {
-showMessage("Registration submitted. Check your email to verify your account, then log in.");
-} else {
-showMessage("Account created successfully.");
-await loadDashboard(data.user);
-}
-} else {
-const {data,error} = await db.auth.signInWithPassword({email,password});
-if(error) throw error;
-await loadDashboard(data.user);
-}
-} catch(error) {
-showMessage(error.message || "Something went wrong.",true);
-} finally {
-$("authBtn").disabled = false;
-}
-});
-
-async function loadDashboard(user) {
-currentUser = user;
-
-const {data,error} = await db.from("profiles")
-.select("id,full_name,phone,role,balance,created_at")
-.eq("id",user.id)
-.single();
-
-if(error) throw new Error("Could not load your profile: "+error.message);
-
-profile = data;
-
-$("authSection").classList.add("hidden");
-$("dashboard").classList.remove("hidden");
-$("logoutBtn").classList.remove("hidden");
-
-$("welcome").textContent = "Welcome, "+(profile.full_name || "Member");
-$("accountEmail").textContent = user.email || "";
-$("profileName").textContent = profile.full_name || "";
-$("profilePhone").textContent = profile.phone || "";
-$("profileRole").textContent = profile.role || "member";
-
-const isAdmin = profile.role === "admin";
-$("adminNav").classList.toggle("hidden",!isAdmin);
-
-await refreshData();
+async function loadDashboard(user){
+  currentUser=user;
+  const {data,error}=await db.from("profiles").select("id,full_name,phone,role,balance,created_at").eq("id",user.id).single();
+  if(error)throw new Error("Could not load your profile: "+error.message);
+  profile=data;
+  $("authSection").classList.add("hidden"); $("dashboard").classList.remove("hidden"); $("logoutBtn").classList.remove("hidden");
+  $("welcome").textContent="Welcome, "+(profile.full_name||"Member");
+  $("accountEmail").textContent=user.email||"";
+  $("profileName").textContent=profile.full_name||"";
+  $("profilePhone").textContent=profile.phone||"";
+  $("profileRole").textContent=profile.role||"member";
+  $("adminNav").classList.toggle("hidden",profile.role!=="admin");
+  await refreshData();
 }
 
-async function refreshData() {
-const {data,error} = await db.from("transactions")
-.select("*")
-.eq("user_id",currentUser.id)
-.order("created_at",{ascending:false});
-
-if(error) throw new Error("Could not load transactions: "+error.message);
-
-transactions = data || [];
-
-const deposits = transactions
-.filter(t=>t.kind==="deposit" && t.status==="approved")
-.reduce((sum,t)=>sum+Number(t.amount),0);
-
-const withdrawals = transactions
-.filter(t=>t.kind==="withdrawal" && t.status==="approved")
-.reduce((sum,t)=>sum+Number(t.amount),0);
-
-$("balance").textContent = money(profile.balance);
-$("totalDeposits").textContent = money(deposits);
-$("totalWithdrawals").textContent = money(withdrawals);
-
-$("historyRows").replaceChildren();
-
-transactions.forEach(t=>{
-const row = document.createElement("tr");
-addCell(row,new Date(t.created_at).toLocaleString());
-addCell(row,t.kind);
-addCell(row,money(t.amount));
-addCell(row,t.status);
-addCell(row,t.note || "");
-$("historyRows").appendChild(row);
-});
-
-if(profile.role==="admin") await loadAdmin();
+async function refreshData(){
+  const {data,error}=await db.from("transactions").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false});
+  if(error)throw new Error("Could not load transactions: "+error.message);
+  transactions=data||[];
+  const deposits=transactions.filter(t=>t.kind==="deposit"&&t.status==="approved").reduce((s,t)=>s+Number(t.amount),0);
+  const withdrawals=transactions.filter(t=>t.kind==="withdrawal"&&t.status==="approved").reduce((s,t)=>s+Number(t.amount),0);
+  $("balance").textContent=money(profile.balance); $("totalDeposits").textContent=money(deposits); $("totalWithdrawals").textContent=money(withdrawals);
+  $("historyRows").replaceChildren();
+  transactions.forEach(t=>{
+    const row=document.createElement("tr"); addCell(row,new Date(t.created_at).toLocaleString());
+    addCell(row,t.kind); addCell(row,money(t.amount)); addCell(row,t.status); addCell(row,t.note||"");
+    $("historyRows").appendChild(row);
+  });
+  if(profile.role==="admin")await loadAdmin();
 }
 
-async function submitTransaction(kind) {
-clearMessage();
-
-const isDeposit = kind==="deposit";
-const amount = Number($(isDeposit?"depositAmount":"withdrawAmount").value);
-
-if(!Number.isFinite(amount) || amount<=0)
-return showMessage("Enter a valid amount.",true);
-
-const record = {
-user_id:currentUser.id,
-member_name:profile.full_name,
-kind,
-amount,
-status:"pending",
-note:isDeposit ? $("depositNote").value.trim() : "Withdrawal request"
-};
-
-if(isDeposit && !record.note)
-return showMessage("Enter the full name of the bank you transferred from.",true);
-
-if(!isDeposit) {
-record.bank_name = $("bankName").value.trim();
-record.account_name = $("accountName").value.trim();
-record.account_number = $("accountNumber").value.trim();
-
-if(!record.bank_name || !record.account_name || !record.account_number)
-return showMessage("Complete all bank details.",true);
-
-if(amount>Number(profile.balance || 0))
-return showMessage("Your available balance is insufficient.",true);
+async function submitTransaction(kind){
+  clearMessage(); const isDeposit=kind==="deposit";
+  const amount=Number($(isDeposit?"depositAmount":"withdrawAmount").value);
+  if(!Number.isFinite(amount)||amount<=0)return showMessage("Enter a valid amount.",true);
+  const record={user_id:currentUser.id,member_name:profile.full_name,kind,amount,status:"pending",note:null};
+  if(isDeposit){
+    const senderName=$("depositSenderName").value.trim();
+    const senderBank=$("depositBankName").value.trim();
+    if(!senderName)return showMessage("Enter the sender's full account name.",true);
+    if(!senderBank)return showMessage("Enter the bank transferred from.",true);
+    // Existing transactions schema already uses note and bank_name. Store the sender's
+    // account name in note and the sending bank in bank_name, avoiding new columns.
+    record.note=senderName;
+    record.bank_name=senderBank;
+  }else{
+    record.bank_name=$("bankName").value.trim();
+    record.account_name=$("accountName").value.trim();
+    record.account_number=$("accountNumber").value.trim();
+    record.note="Withdrawal request";
+    if(!record.bank_name||!record.account_name||!record.account_number)return showMessage("Complete all withdrawal bank details.",true);
+    if(amount>Number(profile.balance||0))return showMessage("Your available balance is insufficient.",true);
+  }
+  const button=$(isDeposit?"depositBtn":"withdrawBtn"); button.disabled=true;
+  try{
+    const {error}=await db.from("transactions").insert(record);
+    if(error)throw error;
+    showMessage("Your "+kind+" request has been submitted and is pending administrator review. Your wallet will only be credited after the transfer is verified.");
+    if(isDeposit){$("depositAmount").value="";$("depositSenderName").value="";$("depositBankName").value="";}
+    else{$("withdrawAmount").value="";$("bankName").value="";$("accountName").value="";$("accountNumber").value="";}
+    await refreshData();
+  }catch(error){showMessage(error.message,true);}
+  finally{button.disabled=false;}
 }
-
-const button = $(isDeposit?"depositBtn":"withdrawBtn");
-button.disabled = true;
-
-try {
-const {error} = await db.from("transactions").insert(record);
-if(error) throw error;
-
-showMessage(
-"Your "+kind+" request has been submitted successfully. Please allow approximately 20 to 30 minutes for administrator review and approval."
-);
-
-if(isDeposit) {
-$("depositAmount").value = "";
-$("depositNote").value = "";
-} else {
-$("withdrawAmount").value = "";
-$("bankName").value = "";
-$("accountName").value = "";
-$("accountNumber").value = "";
-}
-
-await refreshData();
-
-} catch(error) {
-showMessage(error.message,true);
-} finally {
-button.disabled = false;
-}
-}
-
 $("depositBtn").addEventListener("click",()=>submitTransaction("deposit"));
 $("withdrawBtn").addEventListener("click",()=>submitTransaction("withdrawal"));
 
-async function loadAdmin() {
-const [txResult,memberResult] = await Promise.all([
-db.from("transactions").select("*").order("created_at",{ascending:false}),
-db.from("profiles").select("id,full_name,phone,role,balance").order("created_at",{ascending:false})
-]);
-
-if(txResult.error) throw new Error("Admin transactions: "+txResult.error.message);
-if(memberResult.error) throw new Error("Admin members: "+memberResult.error.message);
-
-const allTx = txResult.data || [];
-const members = memberResult.data || [];
-const pending = allTx.filter(t=>t.status==="pending");
-
-$("memberCount").textContent = members.length;
-$("pendingCount").textContent = pending.length;
-
-$("adminRows").replaceChildren();
-
-allTx.forEach(t=>{
-const row = document.createElement("tr");
-
-addCell(row,t.member_name || t.user_id);
-addCell(row,t.kind);
-addCell(row,money(t.amount));
-
-const bankDetails = t.kind==="deposit"
-? "Sender's bank: "+(t.note || "Not provided")
-: [t.bank_name,t.account_name,t.account_number].filter(Boolean).join(" / ");
-
-addCell(row,bankDetails);
-addCell(row,t.status);
-
-const actionCell = document.createElement("td");
-
-if(t.status==="pending") {
-addButton(actionCell,"Approve",()=>decideTransaction(t.id,"approved"));
-addButton(actionCell,"Reject",()=>decideTransaction(t.id,"rejected"),true);
-} else {
-actionCell.textContent = "No action";
+async function loadAdmin(){
+  const [txResult,memberResult]=await Promise.all([
+    db.from("transactions").select("*").order("created_at",{ascending:false}),
+    db.from("profiles").select("id,full_name,phone,role,balance").order("created_at",{ascending:false})
+  ]);
+  if(txResult.error)throw new Error("Admin transactions: "+txResult.error.message);
+  if(memberResult.error)throw new Error("Admin members: "+memberResult.error.message);
+  const allTx=txResult.data||[], members=memberResult.data||[];
+  $("memberCount").textContent=members.length;
+  $("pendingCount").textContent=allTx.filter(t=>t.status==="pending").length;
+  const memberById=new Map(members.map(m=>[m.id,m]));
+  $("adminRows").replaceChildren();
+  allTx.forEach(t=>{
+    const row=document.createElement("tr"), member=memberById.get(t.user_id);
+    addCell(row,(t.member_name||member?.full_name||t.user_id)+(member?.phone?"\n"+member.phone:""));
+    addCell(row,t.kind); addCell(row,money(t.amount));
+    addCell(row,t.kind==="deposit"?(t.note||"Not provided"):"—");
+    addCell(row,t.kind==="deposit"?(t.bank_name||"Not provided"):"—");
+    addCell(row,t.kind==="withdrawal"?[t.bank_name,t.account_name,t.account_number].filter(Boolean).join(" / "):"—");
+    addCell(row,t.status);
+    const actionCell=document.createElement("td");
+    if(t.status==="pending"){
+      addButton(actionCell,"Approve",()=>decideTransaction(t.id,"approved"));
+      addButton(actionCell,"Reject",()=>decideTransaction(t.id,"rejected"),true);
+    }else actionCell.textContent="No action";
+    row.appendChild(actionCell); $("adminRows").appendChild(row);
+  });
+  $("memberRows").replaceChildren();
+  members.forEach(m=>{
+    const row=document.createElement("tr"); addCell(row,m.full_name); addCell(row,m.phone);
+    addCell(row,m.role); addCell(row,money(m.balance)); $("memberRows").appendChild(row);
+  });
 }
 
-row.appendChild(actionCell);
-$("adminRows").appendChild(row);
-});
-
-$("memberRows").replaceChildren();
-
-members.forEach(m=>{
-const row = document.createElement("tr");
-addCell(row,m.full_name);
-addCell(row,m.phone);
-addCell(row,m.role);
-addCell(row,money(m.balance));
-$("memberRows").appendChild(row);
-});
+async function decideTransaction(id,decision){
+  if(!confirm("Are you sure you want to "+decision+" this transaction?"))return;
+  try{
+    const {error}=await db.rpc("approve_transaction",{p_transaction_id:id,p_decision:decision});
+    if(error)throw error;
+    showMessage("Transaction "+decision+".");
+    await loadDashboard(currentUser);
+  }catch(error){showMessage("Could not process transaction: "+error.message,true);}
 }
 
-async function decideTransaction(id,decision) {
-if(!confirm("Are you sure you want to "+decision+" this transaction?")) return;
-
-try {
-const {error} = await db.rpc("approve_transaction",{
-p_transaction_id:id,
-p_decision:decision
-});
-
-if(error) throw error;
-
-showMessage("Transaction "+decision+" successfully.");
-await loadDashboard(currentUser);
-
-} catch(error) {
-showMessage("Could not process transaction: "+error.message,true);
-}
-}
-
-document.querySelectorAll("[data-tab]").forEach(button=>{
-button.addEventListener("click",()=>{
-showTab(button.dataset.tab);
-});
-});
-
+document.querySelectorAll("[data-tab]").forEach(button=>button.addEventListener("click",()=>showTab(button.dataset.tab)));
 $("logoutBtn").addEventListener("click",async()=>{
-await db.auth.signOut();
-
-currentUser = null;
-profile = null;
-
-$("dashboard").classList.add("hidden");
-$("logoutBtn").classList.add("hidden");
-$("authSection").classList.remove("hidden");
-
-registerMode = false;
-showAuthMode();
-clearMessage();
+  await db.auth.signOut(); currentUser=null; profile=null;
+  $("dashboard").classList.add("hidden"); $("logoutBtn").classList.add("hidden"); $("authSection").classList.remove("hidden");
+  registerMode=false; showAuthMode(); clearMessage();
 });
 
-async function start() {
-const {data,error} = await db.auth.getSession();
-
-if(error) return showMessage(error.message,true);
-
-if(data.session) {
-try {
-await loadDashboard(data.session.user);
-} catch(error) {
-showMessage(error.message,true);
+async function start(){
+  const {data,error}=await db.auth.getSession();
+  if(error)return showMessage(error.message,true);
+  if(data.session){try{await loadDashboard(data.session.user);}catch(error){showMessage(error.message,true);}}
 }
-}
-}
-
-showAuthMode();
-start();
+showAuthMode(); start();
 </script>
 </body>
 </html>
