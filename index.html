@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101d32">
 <title>OVIE INVESTMENT COMPANY</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -26,7 +27,7 @@ nav button.active{background:#101d32;color:white}
 .stat{background:#101d32;color:white;padding:20px;border-radius:10px}
 .stat strong{display:block;font-size:25px;margin-top:10px;color:#f5b72b}
 table{width:100%;border-collapse:collapse;min-width:650px}
-th,td{text-align:left;padding:12px;border-bottom:1px solid #e4e8ee;font-size:14px;vertical-align:top}
+th,td{text-align:left;padding:12px;border-bottom:1px solid #e4e8ee;font-size:14px;vertical-align:top;white-space:pre-line}
 .table-wrap{overflow-x:auto}
 .muted{color:#667085;font-size:14px}
 .hidden{display:none!important}
@@ -34,7 +35,7 @@ th,td{text-align:left;padding:12px;border-bottom:1px solid #e4e8ee;font-size:14p
 #message{padding:12px;border-radius:7px;margin:12px;display:none}
 #message.error{display:block;background:#ffe5e5;color:#a00}
 #message.success{display:block;background:#e2f7e9;color:#176b34}
-.plan{border:1px solid #e1e6ed;border-radius:10px;padding:18px}
+.plan{border:1px solid #e1e6ed;border-radius:10px;padding:18px;background:#fff}
 .plan button{width:100%;margin:12px 0 0}
 .bank-box{background:#101d32;color:white;padding:20px;border-radius:10px;margin:15px 0}
 .bank-box h3{color:#f5b72b}
@@ -44,32 +45,26 @@ th,td{text-align:left;padding:12px;border-bottom:1px solid #e4e8ee;font-size:14p
 .support-link{display:inline-block;text-decoration:none;background:#168a4a;color:white;padding:13px 18px;border-radius:7px;font-weight:bold;margin:5px 5px 5px 0}
 .group-link{background:#101d32}
 footer{text-align:center;padding:25px;color:#778}
+.badge{display:inline-block;padding:5px 9px;border-radius:20px;background:#e7edf5;font-size:12px}
+.plan small{display:block;color:#667085;margin-top:9px;line-height:1.5}
 </style>
 </head>
 <body>
-
 <header>
 <h2>OVIE INVESTMENT COMPANY</h2>
 <button id="logoutBtn" class="secondary hidden">Logout</button>
 </header>
-
 <div id="message"></div>
 
 <section id="authSection" class="auth panel">
 <h2 id="authTitle">Welcome Back</h2>
 <p class="muted">Login or create your account to continue.</p>
-
 <div id="registerFields" class="hidden">
-<label>Full name</label>
-<input id="fullName" placeholder="Enter your full name">
-<label>Phone number</label>
-<input id="phone" placeholder="Enter phone number">
+<label>Full name</label><input id="fullName" placeholder="Enter your full name">
+<label>Phone number</label><input id="phone" placeholder="Enter phone number">
 </div>
-
-<label>Email address</label>
-<input id="email" type="email" placeholder="Enter your email">
-<label>Password</label>
-<input id="password" type="password" placeholder="Enter password">
+<label>Email address</label><input id="email" type="email" placeholder="Enter your email">
+<label>Password</label><input id="password" type="password" placeholder="Enter password">
 <button id="authBtn" style="width:100%">Login</button>
 <p id="switchText" class="muted">Don't have an account? <a href="#" id="switchAuth">Register here</a></p>
 <p class="muted">New accounts may need email verification before login.</p>
@@ -78,10 +73,10 @@ footer{text-align:center;padding:25px;color:#778}
 <main id="dashboard" class="hidden">
 <h2 id="welcome">My Dashboard</h2>
 <p class="muted" id="accountEmail"></p>
-
 <nav id="memberNav">
 <button class="active" data-tab="home">Dashboard</button>
 <button data-tab="plans">Investment plans</button>
+<button data-tab="myInvestments">My Investments</button>
 <button data-tab="deposit">Deposit</button>
 <button data-tab="withdraw">Withdraw</button>
 <button data-tab="history">History</button>
@@ -105,18 +100,24 @@ footer{text-align:center;padding:25px;color:#778}
 
 <section id="plans" class="tab hidden">
 <h2>Our investment categories</h2>
-<div class="grid">
-<div class="plan"><h3>Oil Investment</h3><p>Explore our oil investment category.</p><b>Investment amount: ₦3,000</b><button data-invest="3000" data-plan="Oil">Invest Now</button></div>
-<div class="plan"><h3>Gold Investment</h3><p>Explore our gold investment category.</p><b>Investment amount: ₦5,000</b><button data-invest="5000" data-plan="Gold">Invest Now</button></div>
-<div class="plan"><h3>Livestock Investment</h3><p>Explore our livestock investment category.</p><b>Investment amount: ₦10,000</b><button data-invest="10000" data-plan="Livestock">Invest Now</button></div>
+<p class="muted">Choose a package and purchase it using your available wallet balance.</p>
+<div id="plansGrid" class="grid"><div class="panel">Loading investment plans...</div></div>
+<div class="notice"><strong>Important:</strong> Investment involves risk. Any displayed daily amount is an estimate stated by the company, not a guaranteed return. Review all terms and ensure the company can fund any payments before purchasing.</div>
+</section>
+
+<section id="myInvestments" class="tab hidden">
+<div class="panel">
+<h2>My Investments</h2>
+<p class="muted">Your purchased packages, status and payment records appear here.</p>
+<div class="table-wrap"><table><thead><tr><th>Package</th><th>Amount</th><th>Daily amount shown</th><th>Purchase date</th><th>End date</th><th>Status</th><th>Confirmed credits</th><th>Next scheduled date</th></tr></thead><tbody id="myInvestmentRows"></tbody></table></div>
+<p id="noInvestments" class="muted hidden">You have not purchased an investment package yet.</p>
 </div>
-<div class="notice">Please review the investment terms, risks and withdrawal conditions before making any payment. Returns are not guaranteed.</div>
+<div class="notice">A scheduled date is not proof that a payment has been made. Your wallet will only be credited when an actual payment has been verified and recorded by the administrator.</div>
 </section>
 
 <section id="deposit" class="tab hidden">
 <div class="panel">
-<h2>Make a Deposit</h2>
-<p class="muted">Transfer to the official company account below.</p>
+<h2>Make a Deposit</h2><p class="muted">Transfer to the official company account below.</p>
 <div class="bank-box">
 <h3>Company Payment Account</h3>
 <div class="bank-detail">Bank Name<strong>OPay</strong></div>
@@ -125,13 +126,10 @@ footer{text-align:center;padding:25px;color:#778}
 <button class="copy-btn" id="copyAccountBtn">Copy Account Number</button>
 <p class="muted" style="color:#dce4ef">Please confirm the account details before transferring.</p>
 </div>
-<div class="notice"><strong>IMPORTANT</strong><br>Your deposit will remain pending until the administrator checks that the transfer has arrived in the company bank account. Submitting a request does not automatically credit your wallet.</div>
-<label>Amount transferred (₦)</label>
-<input id="depositAmount" type="number" min="1" step="0.01" placeholder="Enter amount transferred">
-<label>Sender's full account name</label>
-<input id="depositSenderName" autocomplete="name" placeholder="Name shown on the sending bank account">
-<label>Bank transferred from</label>
-<input id="depositBankName" placeholder="Enter bank name, e.g. OPay, GTBank, Access Bank">
+<div class="notice"><strong>IMPORTANT</strong><br>Your deposit remains pending until the administrator verifies that the transfer arrived in the company bank account. Submitting a request does not automatically credit your wallet.</div>
+<label>Amount transferred (₦)</label><input id="depositAmount" type="number" min="1" step="0.01" placeholder="Enter amount transferred">
+<label>Sender's full account name</label><input id="depositSenderName" autocomplete="name" placeholder="Name shown on the sending bank account">
+<label>Bank transferred from</label><input id="depositBankName" placeholder="Enter bank name, e.g. OPay, GTBank, Access Bank">
 <button id="depositBtn">Submit Deposit Request</button>
 <p class="muted">Only the sender's name and sending bank are required. No receipt, sender account number or transfer reference is requested.</p>
 </div>
@@ -156,105 +154,74 @@ footer{text-align:center;padding:25px;color:#778}
 
 <section id="customerCenter" class="tab hidden">
 <div class="panel">
-<h2>Customer Center</h2>
-<p>Need help with your account, deposit or withdrawal? Contact our customer support team on WhatsApp.</p>
+<h2>Customer Center</h2><p>Need help with your account, deposit or withdrawal? Contact our customer support team on WhatsApp.</p>
 <a class="support-link" href="https://wa.link/cjvwrt" target="_blank" rel="noopener noreferrer">Contact Customer Support on WhatsApp</a>
 <hr style="border:0;border-top:1px solid #e4e8ee;margin:22px 0">
-<h3>Join Our WhatsApp Community</h3>
-<p class="muted">Join the Ovie Investment Company WhatsApp group for community updates.</p>
+<h3>Join Our WhatsApp Community</h3><p class="muted">Join the Ovie Investment Company WhatsApp group for community updates.</p>
 <a class="support-link group-link" href="https://chat.whatsapp.com/G8QCd2hKo4T2hkXFV7ldCn?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener noreferrer">Join WhatsApp Group</a>
 </div>
 </section>
 
 <section id="admin" class="tab hidden">
 <h2>Administrator Dashboard</h2>
-<div class="grid">
-<div class="stat">Registered members<strong id="memberCount">0</strong></div>
-<div class="stat">Pending transactions<strong id="pendingCount">0</strong></div>
-</div>
+<div class="grid"><div class="stat">Registered members<strong id="memberCount">0</strong></div><div class="stat">Pending transactions<strong id="pendingCount">0</strong></div></div>
 <div class="panel" style="margin-top:18px">
 <h3>All transaction requests</h3>
-<p class="muted">For deposits, check the sender's full account name and the bank they transferred from against your bank statement before approving.</p>
-<div class="table-wrap"><table>
-<thead><tr><th>Customer</th><th>Type</th><th>Amount</th><th>Sender's full name</th><th>Bank transferred from</th><th>Withdrawal bank details</th><th>Status</th><th>Action</th></tr></thead>
-<tbody id="adminRows"></tbody>
-</table></div>
+<p class="muted">For deposits, check the sender's full account name and sending bank against your bank statement before approving.</p>
+<div class="table-wrap"><table><thead><tr><th>Customer</th><th>Type</th><th>Amount</th><th>Sender's full name</th><th>Bank transferred from</th><th>Withdrawal bank details</th><th>Status</th><th>Action</th></tr></thead><tbody id="adminRows"></tbody></table></div>
 </div>
 <div class="panel"><h3>Registered members</h3><div class="table-wrap"><table><thead><tr><th>Name</th><th>Phone</th><th>Role</th><th>Balance</th></tr></thead><tbody id="memberRows"></tbody></table></div></div>
+<div class="panel"><h3>All member investments</h3><p class="muted">Monitoring view only. Confirm an actual payment has been sent before recording any payout. This page does not automatically credit returns.</p><div class="table-wrap"><table><thead><tr><th>Member</th><th>Package</th><th>Amount</th><th>Daily amount</th><th>Credits recorded</th><th>Status</th><th>Next scheduled date</th></tr></thead><tbody id="adminInvestmentRows"></tbody></table></div></div>
 </section>
 </main>
-
 <footer>© 2026 OVIE INVESTMENT COMPANY</footer>
 
 <script>
 const SUPABASE_URL = "https://lgxouohfehtfegnarire.supabase.co";
 const SUPABASE_KEY = "sb_publishable_s09pvA0Bdmf0z33_jYTiWQ_NNBTELkj";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
 const COMPANY_ACCOUNT = "9063816906";
-let currentUser = null;
-let profile = null;
-let transactions = [];
-let registerMode = false;
-const $ = id => document.getElementById(id);
+let currentUser=null, profile=null, transactions=[], packages=[], investments=[];
+let registerMode=false;
+const $=id=>document.getElementById(id);
 
-function showMessage(message,error=false) {
-  const box=$("message"); box.textContent=message;
-  box.className=error?"error":"success"; box.style.display="block";
+function showMessage(message,error=false){
+  const box=$("message");box.textContent=message;box.className=error?"error":"success";box.style.display="block";
   window.scrollTo({top:0,behavior:"smooth"});
 }
-function clearMessage(){ $("message").style.display="none"; }
-function money(value){ return "₦"+Number(value||0).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2}); }
-function addCell(row,value){
-  const cell=document.createElement("td"); cell.textContent=value==null?"":String(value); row.appendChild(cell); return cell;
-}
-function addButton(cell,label,action,danger=false){
-  const button=document.createElement("button"); button.textContent=label;
-  if(danger)button.className="danger"; button.addEventListener("click",action); cell.appendChild(button);
-}
-function showTab(tabName){
+function clearMessage(){$("message").style.display="none";$("message").className="";}
+function money(value){return "₦"+Number(value||0).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function dateText(value){return value?new Date(value).toLocaleString():"—";}
+function addCell(row,value){const cell=document.createElement("td");cell.textContent=value==null?"":String(value);row.appendChild(cell);return cell;}
+function addButton(cell,label,action,danger=false){const b=document.createElement("button");b.textContent=label;if(danger)b.className="danger";b.addEventListener("click",action);cell.appendChild(b);}
+function showTab(name){
   document.querySelectorAll(".tab").forEach(s=>s.classList.add("hidden"));
   document.querySelectorAll("[data-tab]").forEach(b=>b.classList.remove("active"));
-  $(tabName).classList.remove("hidden");
-  const active=document.querySelector('[data-tab="'+tabName+'"]'); if(active)active.classList.add("active");
+  $(name).classList.remove("hidden");
+  const active=document.querySelector('[data-tab="'+name+'"]');if(active)active.classList.add("active");
+  if(name==="myInvestments")loadMyInvestments().catch(e=>showMessage(e.message,true));
+  if(name==="plans")loadPackages().catch(e=>showMessage(e.message,true));
   window.scrollTo({top:0,behavior:"smooth"});
 }
-
-// Existing investment buttons currently collect a deposit request; purchase processing
-// must be connected to a verified database purchase function before enabling wallet deductions.
-document.querySelectorAll("[data-invest]").forEach(button=>{
-  button.addEventListener("click",()=>{
-    $("depositAmount").value=button.dataset.invest;
-    showTab("deposit");
-    showMessage(button.dataset.plan+" selected. Make a deposit first; after your deposit is approved, the purchase process can be completed.");
-  });
-});
-
-$("copyAccountBtn").addEventListener("click",async()=>{
-  try{ await navigator.clipboard.writeText(COMPANY_ACCOUNT); showMessage("Company account number copied."); }
-  catch(e){
-    const field=document.createElement("textarea"); field.value=COMPANY_ACCOUNT; document.body.appendChild(field);
-    field.select(); const ok=document.execCommand("copy"); field.remove();
-    showMessage(ok?"Company account number copied.":"Please copy the account number manually: "+COMPANY_ACCOUNT,!ok);
-  }
-});
+function makeRequestId(){
+  if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16);});
+}
 
 function showAuthMode(){
   $("authTitle").textContent=registerMode?"Create Account":"Welcome Back";
   $("authBtn").textContent=registerMode?"Register":"Login";
   $("registerFields").classList.toggle("hidden",!registerMode);
-  $("switchText").innerHTML=registerMode
-    ?'Already have an account? <a href="#" id="switchAuth">Login here</a>'
-    :'Don\'t have an account? <a href="#" id="switchAuth">Register here</a>';
+  $("switchText").innerHTML=registerMode?'Already have an account? <a href="#" id="switchAuth">Login here</a>':'Don\\'t have an account? <a href="#" id="switchAuth">Register here</a>';
   $("switchAuth").addEventListener("click",e=>{e.preventDefault();registerMode=!registerMode;showAuthMode();});
 }
 $("authBtn").addEventListener("click",async()=>{
-  clearMessage(); const email=$("email").value.trim(), password=$("password").value;
+  clearMessage();const email=$("email").value.trim(),password=$("password").value;
   if(!email||!password)return showMessage("Enter your email and password.",true);
   $("authBtn").disabled=true;
   try{
     if(registerMode){
-      const fullName=$("fullName").value.trim(), phone=$("phone").value.trim();
+      const fullName=$("fullName").value.trim(),phone=$("phone").value.trim();
       if(!fullName||!phone)throw new Error("Enter your full name and phone number.");
       const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:fullName,phone}}});
       if(error)throw error;
@@ -262,9 +229,9 @@ $("authBtn").addEventListener("click",async()=>{
       else{showMessage("Account created successfully.");await loadDashboard(data.user);}
     }else{
       const {data,error}=await db.auth.signInWithPassword({email,password});
-      if(error)throw error; await loadDashboard(data.user);
+      if(error)throw error;await loadDashboard(data.user);
     }
-  }catch(error){showMessage(error.message||"Something went wrong.",true);}
+  }catch(e){showMessage(e.message||"Something went wrong.",true);}
   finally{$("authBtn").disabled=false;}
 });
 
@@ -273,7 +240,7 @@ async function loadDashboard(user){
   const {data,error}=await db.from("profiles").select("id,full_name,phone,role,balance,created_at").eq("id",user.id).single();
   if(error)throw new Error("Could not load your profile: "+error.message);
   profile=data;
-  $("authSection").classList.add("hidden"); $("dashboard").classList.remove("hidden"); $("logoutBtn").classList.remove("hidden");
+  $("authSection").classList.add("hidden");$("dashboard").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");
   $("welcome").textContent="Welcome, "+(profile.full_name||"Member");
   $("accountEmail").textContent=user.email||"";
   $("profileName").textContent=profile.full_name||"";
@@ -281,91 +248,153 @@ async function loadDashboard(user){
   $("profileRole").textContent=profile.role||"member";
   $("adminNav").classList.toggle("hidden",profile.role!=="admin");
   await refreshData();
+  await loadPackages();
 }
 
+async function refreshProfile(){
+  const {data,error}=await db.from("profiles").select("id,full_name,phone,role,balance,created_at").eq("id",currentUser.id).single();
+  if(error)throw error;profile=data;$("balance").textContent=money(profile.balance);
+}
 async function refreshData(){
+  await refreshProfile();
   const {data,error}=await db.from("transactions").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false});
   if(error)throw new Error("Could not load transactions: "+error.message);
   transactions=data||[];
   const deposits=transactions.filter(t=>t.kind==="deposit"&&t.status==="approved").reduce((s,t)=>s+Number(t.amount),0);
   const withdrawals=transactions.filter(t=>t.kind==="withdrawal"&&t.status==="approved").reduce((s,t)=>s+Number(t.amount),0);
-  $("balance").textContent=money(profile.balance); $("totalDeposits").textContent=money(deposits); $("totalWithdrawals").textContent=money(withdrawals);
+  $("balance").textContent=money(profile.balance);$("totalDeposits").textContent=money(deposits);$("totalWithdrawals").textContent=money(withdrawals);
   $("historyRows").replaceChildren();
-  transactions.forEach(t=>{
-    const row=document.createElement("tr"); addCell(row,new Date(t.created_at).toLocaleString());
-    addCell(row,t.kind); addCell(row,money(t.amount)); addCell(row,t.status); addCell(row,t.note||"");
-    $("historyRows").appendChild(row);
-  });
+  transactions.forEach(t=>{const r=document.createElement("tr");addCell(r,dateText(t.created_at));addCell(r,t.kind);addCell(r,money(t.amount));addCell(r,t.status);addCell(r,t.note||"");$("historyRows").appendChild(r);});
   if(profile.role==="admin")await loadAdmin();
 }
 
+async function loadPackages(){
+  const {data,error}=await db.from("investment_packages").select("id,name,investment_amount,displayed_daily_amount,description,active").eq("active",true).order("investment_amount");
+  if(error)throw new Error("Could not load investment packages: "+error.message);
+  packages=data||[];
+  $("plansGrid").replaceChildren();
+  if(!packages.length){$("plansGrid").textContent="No active investment packages are available.";return;}
+  packages.forEach(pkg=>{
+    const card=document.createElement("div");card.className="plan";
+    const title=document.createElement("h3");title.textContent=(pkg.name||"Investment")+" Investment";card.appendChild(title);
+    const desc=document.createElement("p");desc.textContent=pkg.description||"Explore this investment category.";card.appendChild(desc);
+    const amount=document.createElement("b");amount.textContent="Purchase amount: "+money(pkg.investment_amount);card.appendChild(amount);
+    const daily=document.createElement("small");daily.textContent="Displayed daily amount: "+money(pkg.displayed_daily_amount)+" (not guaranteed).";card.appendChild(daily);
+    const buy=document.createElement("button");buy.textContent="Buy Now";buy.addEventListener("click",()=>buyPackage(pkg,buy));card.appendChild(buy);
+    $("plansGrid").appendChild(card);
+  });
+}
+
+async function buyPackage(pkg,button){
+  const cost=Number(pkg.investment_amount);
+  if(!confirm("Purchase "+pkg.name+" for "+money(cost)+" from your available wallet balance?"))return;
+  if(Number(profile.balance||0)<cost){showMessage("Your wallet balance is insufficient. Please make a deposit and wait for approval.",true);return;}
+  button.disabled=true;
+  try{
+    const {data,error}=await db.rpc("buy_investment",{p_package_id:pkg.id,p_request_id:makeRequestId()});
+    if(error)throw error;
+    await refreshData();
+    await loadMyInvestments();
+    showMessage("Purchase successful. Your investment is now listed under My Investments.");
+    showTab("myInvestments");
+  }catch(e){showMessage("Purchase could not be completed: "+e.message,true);}
+  finally{button.disabled=false;}
+}
+
+async function loadMyInvestments(){
+  const {data,error}=await db.from("member_investments").select("id,user_id,package_id,amount,status,start_date,end_date,created_at,daily_credit,credits_paid,next_credit_at").eq("user_id",currentUser.id).order("created_at",{ascending:false});
+  if(error)throw new Error("Could not load your investments: "+error.message);
+  investments=data||[];
+  const ids=[...new Set(investments.map(x=>x.package_id).filter(Boolean))];
+  let packageMap=new Map();
+  if(ids.length){
+    const result=await db.from("investment_packages").select("id,name,displayed_daily_amount").in("id",ids);
+    if(result.error)throw new Error("Could not load package names: "+result.error.message);
+    packageMap=new Map((result.data||[]).map(p=>[p.id,p]));
+  }
+  $("myInvestmentRows").replaceChildren();
+  $("noInvestments").classList.toggle("hidden",investments.length>0);
+  investments.forEach(inv=>{
+    const pkg=packageMap.get(inv.package_id)||{};
+    const row=document.createElement("tr");
+    addCell(row,pkg.name||"Investment package");addCell(row,money(inv.amount));
+    addCell(row,money(inv.daily_credit??pkg.displayed_daily_amount??0));
+    addCell(row,dateText(inv.start_date||inv.created_at));addCell(row,dateText(inv.end_date));
+    addCell(row,inv.status);addCell(row,String(inv.credits_paid??0));
+    addCell(row,dateText(inv.next_credit_at));
+    $("myInvestmentRows").appendChild(row);
+  });
+}
+
 async function submitTransaction(kind){
-  clearMessage(); const isDeposit=kind==="deposit";
+  clearMessage();const isDeposit=kind==="deposit";
   const amount=Number($(isDeposit?"depositAmount":"withdrawAmount").value);
   if(!Number.isFinite(amount)||amount<=0)return showMessage("Enter a valid amount.",true);
   const record={user_id:currentUser.id,member_name:profile.full_name,kind,amount,status:"pending",note:null};
   if(isDeposit){
-    const senderName=$("depositSenderName").value.trim();
-    const senderBank=$("depositBankName").value.trim();
+    const senderName=$("depositSenderName").value.trim(),senderBank=$("depositBankName").value.trim();
     if(!senderName)return showMessage("Enter the sender's full account name.",true);
     if(!senderBank)return showMessage("Enter the bank transferred from.",true);
-    // Existing transactions schema already uses note and bank_name. Store the sender's
-    // account name in note and the sending bank in bank_name, avoiding new columns.
-    record.note=senderName;
-    record.bank_name=senderBank;
+    record.note=senderName;record.bank_name=senderBank;
   }else{
-    record.bank_name=$("bankName").value.trim();
-    record.account_name=$("accountName").value.trim();
-    record.account_number=$("accountNumber").value.trim();
-    record.note="Withdrawal request";
+    record.bank_name=$("bankName").value.trim();record.account_name=$("accountName").value.trim();record.account_number=$("accountNumber").value.trim();record.note="Withdrawal request";
     if(!record.bank_name||!record.account_name||!record.account_number)return showMessage("Complete all withdrawal bank details.",true);
     if(amount>Number(profile.balance||0))return showMessage("Your available balance is insufficient.",true);
   }
-  const button=$(isDeposit?"depositBtn":"withdrawBtn"); button.disabled=true;
+  const button=$(isDeposit?"depositBtn":"withdrawBtn");button.disabled=true;
   try{
-    const {error}=await db.from("transactions").insert(record);
-    if(error)throw error;
+    const {error}=await db.from("transactions").insert(record);if(error)throw error;
     showMessage("Your "+kind+" request has been submitted and is pending administrator review. Your wallet will only be credited after the transfer is verified.");
     if(isDeposit){$("depositAmount").value="";$("depositSenderName").value="";$("depositBankName").value="";}
     else{$("withdrawAmount").value="";$("bankName").value="";$("accountName").value="";$("accountNumber").value="";}
     await refreshData();
-  }catch(error){showMessage(error.message,true);}
+  }catch(e){showMessage(e.message,true);}
   finally{button.disabled=false;}
 }
 $("depositBtn").addEventListener("click",()=>submitTransaction("deposit"));
 $("withdrawBtn").addEventListener("click",()=>submitTransaction("withdrawal"));
 
 async function loadAdmin(){
-  const [txResult,memberResult]=await Promise.all([
+  const [txResult,memberResult,invResult]=await Promise.all([
     db.from("transactions").select("*").order("created_at",{ascending:false}),
-    db.from("profiles").select("id,full_name,phone,role,balance").order("created_at",{ascending:false})
+    db.from("profiles").select("id,full_name,phone,role,balance").order("created_at",{ascending:false}),
+    db.from("member_investments").select("id,user_id,package_id,amount,status,daily_credit,credits_paid,next_credit_at").order("created_at",{ascending:false})
   ]);
   if(txResult.error)throw new Error("Admin transactions: "+txResult.error.message);
   if(memberResult.error)throw new Error("Admin members: "+memberResult.error.message);
-  const allTx=txResult.data||[], members=memberResult.data||[];
-  $("memberCount").textContent=members.length;
-  $("pendingCount").textContent=allTx.filter(t=>t.status==="pending").length;
+  if(invResult.error)throw new Error("Admin investments: "+invResult.error.message);
+  const allTx=txResult.data||[],members=memberResult.data||[],allInv=invResult.data||[];
+  $("memberCount").textContent=members.length;$("pendingCount").textContent=allTx.filter(t=>t.status==="pending").length;
   const memberById=new Map(members.map(m=>[m.id,m]));
   $("adminRows").replaceChildren();
   allTx.forEach(t=>{
-    const row=document.createElement("tr"), member=memberById.get(t.user_id);
+    const row=document.createElement("tr"),member=memberById.get(t.user_id);
     addCell(row,(t.member_name||member?.full_name||t.user_id)+(member?.phone?"\n"+member.phone:""));
-    addCell(row,t.kind); addCell(row,money(t.amount));
+    addCell(row,t.kind);addCell(row,money(t.amount));
     addCell(row,t.kind==="deposit"?(t.note||"Not provided"):"—");
     addCell(row,t.kind==="deposit"?(t.bank_name||"Not provided"):"—");
     addCell(row,t.kind==="withdrawal"?[t.bank_name,t.account_name,t.account_number].filter(Boolean).join(" / "):"—");
     addCell(row,t.status);
-    const actionCell=document.createElement("td");
-    if(t.status==="pending"){
-      addButton(actionCell,"Approve",()=>decideTransaction(t.id,"approved"));
-      addButton(actionCell,"Reject",()=>decideTransaction(t.id,"rejected"),true);
-    }else actionCell.textContent="No action";
-    row.appendChild(actionCell); $("adminRows").appendChild(row);
+    const action=document.createElement("td");
+    if(t.status==="pending"){addButton(action,"Approve",()=>decideTransaction(t.id,"approved"));addButton(action,"Reject",()=>decideTransaction(t.id,"rejected"),true);}
+    else action.textContent="No action";
+    row.appendChild(action);$("adminRows").appendChild(row);
   });
   $("memberRows").replaceChildren();
-  members.forEach(m=>{
-    const row=document.createElement("tr"); addCell(row,m.full_name); addCell(row,m.phone);
-    addCell(row,m.role); addCell(row,money(m.balance)); $("memberRows").appendChild(row);
+  members.forEach(m=>{const r=document.createElement("tr");addCell(r,m.full_name);addCell(r,m.phone);addCell(r,m.role);addCell(r,money(m.balance));$("memberRows").appendChild(r);});
+  const packageIds=[...new Set(allInv.map(i=>i.package_id).filter(Boolean))];
+  let pMap=new Map();
+  if(packageIds.length){
+    const pr=await db.from("investment_packages").select("id,name").in("id",packageIds);
+    if(pr.error)throw new Error("Admin package names: "+pr.error.message);
+    pMap=new Map((pr.data||[]).map(p=>[p.id,p]));
+  }
+  $("adminInvestmentRows").replaceChildren();
+  allInv.forEach(inv=>{
+    const r=document.createElement("tr"),m=memberById.get(inv.user_id),p=pMap.get(inv.package_id)||{};
+    addCell(r,m?.full_name||inv.user_id);addCell(r,p.name||"Investment");addCell(r,money(inv.amount));
+    addCell(r,money(inv.daily_credit));addCell(r,String(inv.credits_paid??0));addCell(r,inv.status);addCell(r,dateText(inv.next_credit_at));
+    $("adminInvestmentRows").appendChild(r);
   });
 }
 
@@ -373,25 +402,26 @@ async function decideTransaction(id,decision){
   if(!confirm("Are you sure you want to "+decision+" this transaction?"))return;
   try{
     const {error}=await db.rpc("approve_transaction",{p_transaction_id:id,p_decision:decision});
-    if(error)throw error;
-    showMessage("Transaction "+decision+".");
-    await loadDashboard(currentUser);
-  }catch(error){showMessage("Could not process transaction: "+error.message,true);}
+    if(error)throw error;showMessage("Transaction "+decision+".");await loadDashboard(currentUser);
+  }catch(e){showMessage("Could not process transaction: "+e.message,true);}
 }
 
-document.querySelectorAll("[data-tab]").forEach(button=>button.addEventListener("click",()=>showTab(button.dataset.tab)));
-$("logoutBtn").addEventListener("click",async()=>{
-  await db.auth.signOut(); currentUser=null; profile=null;
-  $("dashboard").classList.add("hidden"); $("logoutBtn").classList.add("hidden"); $("authSection").classList.remove("hidden");
-  registerMode=false; showAuthMode(); clearMessage();
+$("copyAccountBtn").addEventListener("click",async()=>{
+  try{await navigator.clipboard.writeText(COMPANY_ACCOUNT);showMessage("Company account number copied.");}
+  catch(e){const f=document.createElement("textarea");f.value=COMPANY_ACCOUNT;document.body.appendChild(f);f.select();const ok=document.execCommand("copy");f.remove();showMessage(ok?"Company account number copied.":"Please copy the account number manually: "+COMPANY_ACCOUNT,!ok);}
 });
-
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
+$("logoutBtn").addEventListener("click",async()=>{
+  await db.auth.signOut();currentUser=null;profile=null;packages=[];investments=[];
+  $("dashboard").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("authSection").classList.remove("hidden");
+  registerMode=false;showAuthMode();clearMessage();
+});
 async function start(){
   const {data,error}=await db.auth.getSession();
   if(error)return showMessage(error.message,true);
-  if(data.session){try{await loadDashboard(data.session.user);}catch(error){showMessage(error.message,true);}}
+  if(data.session){try{await loadDashboard(data.session.user);}catch(e){showMessage(e.message,true);}}
 }
-showAuthMode(); start();
+showAuthMode();start();
 </script>
 </body>
 </html>
