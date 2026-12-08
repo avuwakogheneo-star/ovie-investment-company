@@ -59,6 +59,17 @@ footer{text-align:center;padding:25px;color:#777}
 .bonus-amount{font-size:36px;font-weight:900;color:var(--red);margin:12px 0}
 .modal-mark{width:58px;height:58px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:900;font-size:32px;margin:0 auto 14px}
 @media(max-width:600px){header{padding:15px}header h2{font-size:18px}main{margin:12px auto;padding:10px}.panel{padding:16px}.stat strong{font-size:22px}}
+
+.wallet-credit-panel{margin-top:18px;border:1px solid #b8e2c2;background:#f3fff5}
+.wallet-credit-list{display:grid;gap:9px;margin-top:12px}
+.wallet-credit-item{background:#fff;border:1px solid #d9efdf;border-radius:10px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.wallet-credit-item strong{color:#16803b}
+.wallet-credit-toast{display:none;position:fixed;z-index:9999;right:18px;top:18px;max-width:min(420px,calc(100vw - 36px));background:#123b22;color:#fff;border-radius:12px;padding:16px 18px;box-shadow:0 8px 28px #0004}
+.wallet-credit-toast.show{display:block;animation:walletToastIn .25s ease-out}
+.wallet-credit-toast button{float:right;background:transparent;border:0;color:#fff;font-size:20px;padding:0 0 4px 12px}
+.wallet-credit-toast small{display:block;color:#d7f5df;margin-top:5px}
+@keyframes walletToastIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+
 </style>
 </head>
 <body>
@@ -107,6 +118,11 @@ footer{text-align:center;padding:25px;color:#777}
 <p><b>Name:</b> <span id="profileName"></span></p>
 <p><b>Phone:</b> <span id="profilePhone"></span></p>
 <p><b>Account type:</b> <span id="profileRole"></span></p>
+</div>
+<div class="panel wallet-credit-panel" aria-live="polite">
+<h3>Wallet notifications</h3>
+<p class="muted">When your daily investment earnings are credited, they will appear here.</p>
+<div id="dailyCreditNotifications" class="wallet-credit-list"><p class="muted">Loading wallet notifications...</p></div>
 </div>
 <div class="panel" style="margin-top:18px;border:1px solid #f2c7c7">
 <h3>Refer a Friend</h3>
@@ -212,6 +228,12 @@ footer{text-align:center;padding:25px;color:#777}
   </div>
 </div>
 
+<div id="walletCreditToast" class="wallet-credit-toast" role="status" aria-live="polite">
+<button type="button" id="closeWalletCreditToast" aria-label="Close notification">×</button>
+<strong id="walletCreditToastTitle">Wallet credited!</strong>
+<div id="walletCreditToastMessage">Your daily investment earning has been added to your wallet.</div>
+<small>COCA-COLA COIN wallet notification</small>
+</div>
 <footer>© 2026 COCA-COLA COIN</footer>
 
 <script>
@@ -221,6 +243,7 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const COMPANY_ACCOUNT = "9063816906";
 const MIN_WITHDRAWAL = 1000;
 let currentUser=null, profile=null, transactions=[], packages=[], investments=[];
+let dailyCreditPoll=null, dailyCreditToastTimer=null, dailyCreditFetchBusy=false;
 let registerMode=false;
 const REFERRAL_STORAGE_KEY="cocacola_pending_referral_code";
 const incomingReferralCode=(new URLSearchParams(window.location.search).get("ref")||"").trim().toUpperCase();
@@ -234,6 +257,77 @@ function showMessage(message,error=false){
   window.scrollTo({top:0,behavior:"smooth"});
 }
 function clearMessage(){$("message").style.display="none";$("message").className="";}
+
+function showWalletCreditToast(amount,count){
+  const toast=$("walletCreditToast");
+  const total=money(amount);
+  $("walletCreditToastTitle").textContent="Wallet credited! "+total+" added";
+  $("walletCreditToastMessage").textContent=count>1
+    ? count+" daily investment earnings totaling "+total+" have been added to your wallet."
+    : "Your daily investment earning of "+total+" has been added to your wallet successfully.";
+  toast.classList.add("show");
+  if(dailyCreditToastTimer)clearTimeout(dailyCreditToastTimer);
+  dailyCreditToastTimer=setTimeout(()=>toast.classList.remove("show"),10000);
+}
+$("closeWalletCreditToast").addEventListener("click",()=>$("walletCreditToast").classList.remove("show"));
+
+async function loadDailyCreditNotifications(notifyNew=false){
+  if(!currentUser||dailyCreditFetchBusy)return;
+  dailyCreditFetchBusy=true;
+  try{
+    const {data,error}=await db.from("member_transaction_history")
+      .select("id,amount,description,created_at,transaction_type")
+      .eq("user_id",currentUser.id)
+      .eq("transaction_type","investment_daily_credit")
+      .order("created_at",{ascending:false})
+      .limit(20);
+    if(error)throw error;
+    const rows=data||[];
+    const list=$("dailyCreditNotifications");
+    list.replaceChildren();
+    if(!rows.length){
+      const empty=document.createElement("p");empty.className="muted";
+      empty.textContent="No daily investment credits have been recorded yet.";list.appendChild(empty);
+    }else{
+      rows.slice(0,8).forEach(item=>{
+        const entry=document.createElement("div");entry.className="wallet-credit-item";
+        const details=document.createElement("div");
+        const heading=document.createElement("strong");heading.textContent="Daily investment earning added to your wallet";
+        const desc=document.createElement("div");desc.className="muted";desc.textContent=item.description||"Automatic daily investment credit";
+        const date=document.createElement("small");date.className="muted";
+        date.textContent=item.created_at?new Date(item.created_at).toLocaleString("en-NG",{timeZone:"Africa/Lagos"}):"";
+        details.append(heading,desc,date);
+        const value=document.createElement("strong");value.textContent="+"+money(item.amount);
+        entry.append(details,value);list.appendChild(entry);
+      });
+    }
+
+    const storageKey="cocacola_seen_daily_credits_"+currentUser.id;
+    let seen=[];
+    try{seen=JSON.parse(localStorage.getItem(storageKey)||"[]");if(!Array.isArray(seen))seen=[];}catch(_){seen=[];}
+    const seenSet=new Set(seen.map(String));
+    if(notifyNew){
+      const unseen=rows.filter(item=>item.id&&!seenSet.has(String(item.id)));
+      if(unseen.length){
+        const total=unseen.reduce((sum,item)=>sum+Number(item.amount||0),0);
+        showWalletCreditToast(total,unseen.length);
+      }
+    }
+    rows.forEach(item=>{if(item.id)seenSet.add(String(item.id));});
+    localStorage.setItem(storageKey,JSON.stringify([...seenSet].slice(-100)));
+  }catch(error){
+    console.warn("Daily wallet notifications could not be loaded:",error.message);
+    const list=$("dailyCreditNotifications");
+    if(list&&!list.children.length){const note=document.createElement("p");note.className="muted";note.textContent="Wallet notifications are temporarily unavailable.";list.appendChild(note);}
+  }finally{dailyCreditFetchBusy=false;}
+}
+
+function startDailyCreditNotifications(){
+  if(dailyCreditPoll)clearInterval(dailyCreditPoll);
+  loadDailyCreditNotifications(false);
+  dailyCreditPoll=setInterval(()=>loadDailyCreditNotifications(true),20000);
+}
+
 function money(value){return "₦"+Number(value||0).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});}
 function dateText(value){return value?new Date(value).toLocaleString():"—";}
 function addCell(row,value){const cell=document.createElement("td");cell.textContent=value==null?"":String(value);row.appendChild(cell);return cell;}
@@ -316,6 +410,7 @@ async function loadDashboard(user){
   $("adminNav").classList.toggle("hidden",profile.role!=="admin");
   await loadReferralSummary();
   await refreshData();
+  startDailyCreditNotifications();
   await loadPackages();
   await checkRegistrationBonus();
 }
@@ -524,7 +619,7 @@ $("copyAccountBtn").addEventListener("click",async()=>{
 });
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
 $("logoutBtn").addEventListener("click",async()=>{
-  await db.auth.signOut();currentUser=null;profile=null;packages=[];investments=[];
+  await db.auth.signOut();if(dailyCreditPoll)clearInterval(dailyCreditPoll);dailyCreditPoll=null;currentUser=null;profile=null;packages=[];investments=[];
   $("dashboard").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("authSection").classList.remove("hidden");
   $("bonusModal").classList.add("hidden");
   registerMode=false;showAuthMode();clearMessage();
