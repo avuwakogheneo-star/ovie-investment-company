@@ -108,6 +108,20 @@ footer{text-align:center;padding:25px;color:#777}
 <p><b>Phone:</b> <span id="profilePhone"></span></p>
 <p><b>Account type:</b> <span id="profileRole"></span></p>
 </div>
+<div class="panel" style="margin-top:18px;border:1px solid #f2c7c7">
+<h3>Refer a Friend</h3>
+<p class="muted">Share your personal referral link. You earn ₦500 when a person joins through your link, makes their first successful deposit and buys their first investment plan. The reward is paid once for each qualified referral.</p>
+<label>Your personal referral link</label>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+<input id="referralLink" readonly style="flex:1;min-width:220px" aria-label="Your personal referral link">
+<button type="button" id="copyReferralBtn">Copy Link</button>
+</div>
+<div class="grid" style="margin-top:14px">
+<div class="stat">Qualified referrals<strong id="referralCount">0</strong></div>
+<div class="stat">Referral earnings<strong id="referralEarnings">₦0.00</strong></div>
+</div>
+<p class="muted" id="referralStatus"></p>
+</div>
 </section>
 
 <section id="plans" class="tab hidden">
@@ -208,6 +222,11 @@ const COMPANY_ACCOUNT = "9063816906";
 const MIN_WITHDRAWAL = 1000;
 let currentUser=null, profile=null, transactions=[], packages=[], investments=[];
 let registerMode=false;
+const REFERRAL_STORAGE_KEY="cocacola_pending_referral_code";
+const incomingReferralCode=(new URLSearchParams(window.location.search).get("ref")||"").trim().toUpperCase();
+if(incomingReferralCode && /^[A-Z0-9]{4,20}$/.test(incomingReferralCode)){
+  localStorage.setItem(REFERRAL_STORAGE_KEY,incomingReferralCode);
+}
 const $=id=>document.getElementById(id);
 
 function showMessage(message,error=false){
@@ -269,8 +288,10 @@ $("authBtn").addEventListener("click",async()=>{
     if(registerMode){
       const fullName=$("fullName").value.trim(),phone=$("phone").value.trim();
       if(!fullName||!phone)throw new Error("Enter your full name and phone number.");
-      const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:fullName,phone}}});
+      const referralCode=(localStorage.getItem(REFERRAL_STORAGE_KEY)||"").trim().toUpperCase();
+      const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:fullName,phone,referral_code:referralCode||null}}});
       if(error)throw error;
+      localStorage.removeItem(REFERRAL_STORAGE_KEY);
       if(!data.session)showMessage("Registration submitted. Check your email to verify your account, then log in. Your registration bonus is awarded when your profile is created.");
       else{showMessage("Account created successfully.");await loadDashboard(data.user);}
     }else{
@@ -283,7 +304,7 @@ $("authBtn").addEventListener("click",async()=>{
 
 async function loadDashboard(user){
   currentUser=user;
-  const {data,error}=await db.from("profiles").select("id,full_name,phone,role,balance,created_at").eq("id",user.id).single();
+  const {data,error}=await db.from("profiles").select("id,full_name,phone,role,balance,created_at,referral_code,referred_by").eq("id",user.id).single();
   if(error)throw new Error("Could not load your profile: "+error.message);
   profile=data;
   $("authSection").classList.add("hidden");$("dashboard").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");
@@ -293,13 +314,49 @@ async function loadDashboard(user){
   $("profilePhone").textContent=profile.phone||"";
   $("profileRole").textContent=profile.role||"member";
   $("adminNav").classList.toggle("hidden",profile.role!=="admin");
+  await loadReferralSummary();
   await refreshData();
   await loadPackages();
   await checkRegistrationBonus();
 }
 
+async function loadReferralSummary(){
+  const code=profile.referral_code;
+  if(!code){
+    $("referralLink").value="Referral link is not available yet";
+    $("referralStatus").textContent="Please contact support if your referral code does not appear.";
+    return;
+  }
+  const link=window.location.origin+window.location.pathname+"?ref="+encodeURIComponent(code);
+  $("referralLink").value=link;
+  const {data,error}=await db.from("referral_rewards").select("amount").eq("referrer_user_id",currentUser.id);
+  if(error){
+    console.warn("Referral summary:",error.message);
+    $("referralStatus").textContent="Your referral link is ready. Referral totals could not be loaded right now.";
+    return;
+  }
+  const rewards=data||[];
+  const earnings=rewards.reduce((sum,item)=>sum+Number(item.amount||0),0);
+  $("referralCount").textContent=String(rewards.length);
+  $("referralEarnings").textContent=money(earnings);
+  $("referralStatus").textContent="Only referrals that complete all qualifying steps are counted here.";
+}
+
+$("copyReferralBtn").addEventListener("click",async()=>{
+  const link=$("referralLink").value;
+  if(!link||link==="Referral link is not available yet")return showMessage("Your referral link is not ready yet.",true);
+  try{
+    await navigator.clipboard.writeText(link);
+    showMessage("Your personal referral link has been copied.");
+  }catch(e){
+    $("referralLink").focus();$("referralLink").select();
+    const copied=document.execCommand("copy");
+    showMessage(copied?"Your personal referral link has been copied.":"Please copy the referral link from the box.",!copied);
+  }
+});
+
 async function refreshProfile(){
-  const {data,error}=await db.from("profiles").select("id,full_name,phone,role,balance,created_at").eq("id",currentUser.id).single();
+  const {data,error}=await db.from("profiles").select("id,full_name,phone,role,balance,created_at,referral_code,referred_by").eq("id",currentUser.id).single();
   if(error)throw error;profile=data;$("balance").textContent=money(profile.balance);
 }
 async function refreshData(){
@@ -342,6 +399,7 @@ async function buyPackage(pkg,button){
     if(error)throw error;
     await refreshData();
     await loadMyInvestments();
+    await loadReferralSummary();
     showMessage("Purchase successful. Your investment is now listed under My Investments.");
     showTab("myInvestments");
   }catch(e){showMessage("Purchase could not be completed: "+e.message,true);}
