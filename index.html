@@ -70,6 +70,54 @@ footer{text-align:center;padding:25px;color:#777}
 .wallet-credit-toast small{display:block;color:#d7f5df;margin-top:5px}
 @keyframes walletToastIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
 
+
+/* Refined red-and-white member login design */
+#authSection.auth{
+  max-width:470px;margin:42px auto 55px;padding:0;overflow:hidden;
+  border:1px solid #f3d5d6;border-radius:22px;background:#fff;
+  box-shadow:0 18px 55px rgba(110,0,8,.14)
+}
+.auth-hero{
+  position:relative;overflow:hidden;text-align:center;padding:34px 24px 30px;
+  color:#fff;background:linear-gradient(135deg,#a90e18 0%,#e41e26 52%,#ff5960 100%)
+}
+.auth-hero:before,.auth-hero:after{
+  content:"";position:absolute;border:1px solid rgba(255,255,255,.18);
+  border-radius:50%;pointer-events:none
+}
+.auth-hero:before{width:220px;height:220px;right:-90px;top:-130px}
+.auth-hero:after{width:170px;height:170px;left:-90px;bottom:-115px}
+.auth-emblem{
+  width:64px;height:64px;margin:0 auto 12px;border:2px solid rgba(255,255,255,.9);
+  border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.13);
+  box-shadow:0 5px 18px rgba(0,0,0,.13)
+}
+.auth-emblem span{font-family:Georgia,serif;font-size:39px;font-weight:bold;font-style:italic}
+.auth-brand{font-size:23px;font-weight:900;letter-spacing:1.1px}
+.auth-brand span{color:#ffe3e3}
+.auth-hero p{margin:9px 0 0;color:#ffe9e9;font-size:13px;letter-spacing:.2px}
+.auth-form{padding:28px 30px 18px}
+.auth-form h2{margin:0 0 7px;color:#241719;font-size:26px}
+.auth-form>.muted{margin:0 0 20px}
+.auth-form label{display:block;font-size:13px;font-weight:700;color:#4b3032;margin-top:10px}
+.auth-form input{border:1px solid #ead5d6;background:#fffafa;border-radius:10px;padding:14px}
+.auth-form input:focus{outline:0;border-color:var(--red);box-shadow:0 0 0 3px rgba(228,30,38,.11)}
+.auth-form #authBtn{margin:14px 0 5px;padding:14px;border-radius:10px;font-size:15px;
+  background:linear-gradient(100deg,#bd111b,#ed252d);box-shadow:0 7px 16px rgba(190,15,25,.2)}
+.auth-form #switchText{margin:15px 0 10px;text-align:center}
+.auth-form #switchText a{color:#c51520;font-weight:800;text-decoration:none}
+.auth-form #switchText a:hover{text-decoration:underline}
+.auth-footnote{text-align:center;border-top:1px solid #f4e7e7;padding:14px;color:#927477;font-size:11px;letter-spacing:.4px}
+.wallet-credit-item{border-left:4px solid #1c9a50}
+.wallet-credit-item .credit-status{display:inline-block;margin-top:6px;padding:3px 8px;border-radius:20px;
+  background:#e4f8eb;color:#16733a;font-size:11px;font-weight:800;letter-spacing:.4px}
+.wallet-credit-item .credit-amount{white-space:nowrap;font-size:16px}
+@media(max-width:600px){
+  #authSection.auth{margin:22px 8px 35px;max-width:none}
+  .auth-hero{padding:28px 18px 25px}
+  .auth-form{padding:24px 20px 15px}
+  .auth-form h2{font-size:23px}
+}
 </style>
 </head>
 <body>
@@ -80,6 +128,12 @@ footer{text-align:center;padding:25px;color:#777}
 <div id="message"></div>
 
 <section id="authSection" class="auth panel">
+<div class="auth-hero">
+  <div class="auth-emblem" aria-hidden="true"><span>C</span></div>
+  <div class="auth-brand">COCA-COLA <span>COIN</span></div>
+  <p>Build your investment journey with confidence</p>
+</div>
+<div class="auth-form">
 <h2 id="authTitle">Welcome Back</h2>
 <p class="muted">Login or create your account to continue.</p>
 <div id="registerFields" class="hidden">
@@ -91,6 +145,8 @@ footer{text-align:center;padding:25px;color:#777}
 <button id="authBtn" style="width:100%">Login</button>
 <p id="switchText" class="muted">Don't have an account? <a href="#" id="switchAuth">Register here</a></p>
 <p class="muted">New accounts may need email verification before login.</p>
+</div>
+<div class="auth-footnote">A simple, secure member experience</div>
 </section>
 
 <main id="dashboard" class="hidden">
@@ -296,8 +352,9 @@ async function loadDailyCreditNotifications(notifyNew=false){
         const desc=document.createElement("div");desc.className="muted";desc.textContent=item.description||"Automatic daily investment credit";
         const date=document.createElement("small");date.className="muted";
         date.textContent=item.created_at?new Date(item.created_at).toLocaleString("en-NG",{timeZone:"Africa/Lagos"}):"";
-        details.append(heading,desc,date);
-        const value=document.createElement("strong");value.textContent="+"+money(item.amount);
+        const paid=document.createElement("span");paid.className="credit-status";paid.textContent="PAID TO WALLET";
+        details.append(heading,desc,date,document.createElement("br"),paid);
+        const value=document.createElement("strong");value.className="credit-amount";value.textContent="+"+money(item.amount);
         entry.append(details,value);list.appendChild(entry);
       });
     }
@@ -324,7 +381,7 @@ async function loadDailyCreditNotifications(notifyNew=false){
 
 function startDailyCreditNotifications(){
   if(dailyCreditPoll)clearInterval(dailyCreditPoll);
-  loadDailyCreditNotifications(false);
+  loadDailyCreditNotifications(true);
   dailyCreditPoll=setInterval(()=>loadDailyCreditNotifications(true),20000);
 }
 
