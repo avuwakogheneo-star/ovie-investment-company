@@ -236,8 +236,8 @@ footer{text-align:center;padding:25px;color:#777}
 <section id="withdraw" class="tab hidden">
 <div class="panel">
 <h2>Request Withdrawal</h2>
-<div class="notice"><strong>WITHDRAWAL RULES — PLEASE READ</strong><br>• Minimum withdrawal: ₦1,000.<br>• Withdrawal requests are accepted only at <strong>12:00 noon and 12:00 midnight Nigeria time (WAT)</strong>.<br>• You must have made at least one successful, administrator-approved deposit.<br>• You must have purchased at least one investment plan.<br>• All requests remain pending until reviewed and approved by the administrator.</div>
-<p class="muted" id="withdrawalTimeStatus">Withdrawal window: 12:00 noon and 12:00 midnight Nigeria time.</p>
+<div class="notice"><strong>WITHDRAWAL RULES — PLEASE READ</strong><br>• Minimum withdrawal: ₦1,000.<br>• Withdrawal requests are accepted only at <strong>12:00 PM to 1:00 PM Nigeria time (WAT)</strong>.<br>• You must have made at least one successful, administrator-approved deposit.<br>• You must have purchased at least one investment plan.<br>• All requests remain pending until reviewed and approved by the administrator.</div>
+<p class="muted" id="withdrawalTimeStatus">Withdrawal window: 12:00 PM to 1:00 PM daily Nigeria time.</p>
 <label>Amount (₦)</label><input id="withdrawAmount" type="number" min="1000" step="1" placeholder="Minimum ₦1,000">
 <label>Bank name</label><input id="bankName" placeholder="Enter bank name">
 <label>Account name</label><input id="accountName" placeholder="Enter account name">
@@ -592,7 +592,7 @@ async function submitTransaction(kind){
     const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Lagos",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
     const nigeriaHour=Number(parts.find(p=>p.type==="hour")?.value);
     const nigeriaMinute=Number(parts.find(p=>p.type==="minute")?.value);
-    if(!([0,12].includes(nigeriaHour)&&nigeriaMinute===0))return showMessage("Withdrawals are only accepted at 12:00 noon and 12:00 midnight Nigeria time.",true);
+    if(nigeriaHour!==12)return showMessage("Withdrawals are only accepted from 12:00 PM to 1:00 PM Nigeria time.",true);
   }
   const record={user_id:currentUser.id,member_name:profile.full_name,kind,amount,status:"pending",note:null};
   if(isDeposit){
