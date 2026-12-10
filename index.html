@@ -199,8 +199,11 @@ footer{text-align:center;padding:25px;color:#777}
 <p><b>Account type:</b> <span id="profileRole"></span></p>
 </div>
 <div class="panel wallet-credit-panel" aria-live="polite">
-<h3>Wallet notifications</h3>
-<p class="muted">When your daily investment earnings are credited, they will appear here.</p>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+  <h3 style="margin:0">Wallet notifications</h3>
+  <button type="button" class="secondary" id="refreshWalletNotifications">Refresh notifications</button>
+</div>
+<p class="muted">When your daily investment earnings are credited, they will appear here. This list checks your confirmed wallet-credit records automatically.</p>
 <div id="dailyCreditNotifications" class="wallet-credit-list"><p class="muted">Loading wallet notifications...</p></div>
 </div>
 <div class="panel" style="margin-top:18px;border:1px solid #f2c7c7">
@@ -259,8 +262,8 @@ footer{text-align:center;padding:25px;color:#777}
 <section id="withdraw" class="tab hidden">
 <div class="panel">
 <h2>Request Withdrawal</h2>
-<div class="notice"><strong>WITHDRAWAL RULES — PLEASE READ</strong><br>• Minimum withdrawal: ₦1,000.<br>• Withdrawal requests are accepted only at <strong>12:00 noon and 12:00 midnight Nigeria time (WAT)</strong>.<br>• You must have made at least one successful, administrator-approved deposit.<br>• You must have purchased at least one investment plan.<br>• All requests remain pending until reviewed and approved by the administrator.</div>
-<p class="muted" id="withdrawalTimeStatus">Withdrawal window: 12:00 noon and 12:00 midnight Nigeria time.</p>
+<div class="notice"><strong>WITHDRAWAL RULES — PLEASE READ</strong><br>• Minimum withdrawal: ₦1,000.<br>• Withdrawal requests are accepted from <strong>12:00 PM to 2:00 PM Nigeria time (WAT), Monday–Sunday</strong>.<br>• You must have made at least one successful, administrator-approved deposit.<br>• You must have purchased at least one investment plan.<br>• All requests remain pending until reviewed and approved by the administrator.</div>
+<p class="muted" id="withdrawalTimeStatus">Withdrawal window: 12:00 PM–2:00 PM Nigeria time (WAT).</p>
 <label>Amount (₦)</label><input id="withdrawAmount" type="number" min="1000" step="1" placeholder="Minimum ₦1,000">
 <label>Bank name</label><input id="bankName" placeholder="Enter bank name">
 <label>Account name</label><input id="accountName" placeholder="Enter account name">
@@ -396,9 +399,14 @@ async function loadDailyCreditNotifications(notifyNew=false){
     rows.forEach(item=>{if(item.id)seenSet.add(String(item.id));});
     localStorage.setItem(storageKey,JSON.stringify([...seenSet].slice(-100)));
   }catch(error){
-    console.warn("Daily wallet notifications could not be loaded:",error.message);
+    console.warn("Daily wallet notifications could not be loaded:",error);
     const list=$("dailyCreditNotifications");
-    if(list&&!list.children.length){const note=document.createElement("p");note.className="muted";note.textContent="Wallet notifications are temporarily unavailable.";list.appendChild(note);}
+    if(list){
+      list.replaceChildren();
+      const note=document.createElement("p");note.className="muted";
+      note.textContent="Wallet notifications could not load: "+(error?.message||"Unknown error")+". Please use Refresh notifications or contact support if this continues.";
+      list.appendChild(note);
+    }
   }finally{dailyCreditFetchBusy=false;}
 }
 
@@ -407,6 +415,8 @@ function startDailyCreditNotifications(){
   loadDailyCreditNotifications(true);
   dailyCreditPoll=setInterval(()=>loadDailyCreditNotifications(true),20000);
 }
+
+$("refreshWalletNotifications").addEventListener("click",()=>loadDailyCreditNotifications(true));
 
 function money(value){return "₦"+Number(value||0).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});}
 function dateText(value){return value?new Date(value).toLocaleString():"—";}
@@ -669,7 +679,7 @@ async function submitTransaction(kind){
     const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Lagos",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
     const nigeriaHour=Number(parts.find(p=>p.type==="hour")?.value);
     const nigeriaMinute=Number(parts.find(p=>p.type==="minute")?.value);
-    if(!([0,12].includes(nigeriaHour)&&nigeriaMinute===0))return showMessage("Withdrawals are only accepted at 12:00 noon and 12:00 midnight Nigeria time.",true);
+    if(nigeriaHour<12||nigeriaHour>=14)return showMessage("Withdrawals are only accepted from 12:00 PM to 2:00 PM Nigeria time (WAT).",true);
   }
   const record={user_id:currentUser.id,member_name:profile.full_name,kind,amount,status:"pending",note:null};
   if(isDeposit){
