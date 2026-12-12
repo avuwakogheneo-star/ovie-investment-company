@@ -315,10 +315,19 @@ let currentUser=null, profile=null, transactions=[], packages=[], investments=[]
 let dailyCreditPoll=null, dailyCreditToastTimer=null, dailyCreditFetchBusy=false;
 let registerMode=false;
 const REFERRAL_STORAGE_KEY="cocacola_pending_referral_code";
-const incomingReferralCode=(new URLSearchParams(window.location.search).get("ref")||"").trim().toUpperCase();
-if(incomingReferralCode && /^[A-Z0-9]{4,20}$/.test(incomingReferralCode)){
-  localStorage.setItem(REFERRAL_STORAGE_KEY,incomingReferralCode);
+
+// Capture the referral code immediately when a visitor opens a referral link.
+// Re-check the URL at signup as well, so the code is not lost if the page
+// changes state or the visitor switches between Login and Register.
+function getPendingReferralCode(){
+  const urlCode=(new URLSearchParams(window.location.search).get("ref")||"").trim().toUpperCase();
+  if(urlCode && /^[A-Z0-9]{4,20}$/.test(urlCode)){
+    localStorage.setItem(REFERRAL_STORAGE_KEY,urlCode);
+  }
+  const savedCode=(localStorage.getItem(REFERRAL_STORAGE_KEY)||"").trim().toUpperCase();
+  return /^[A-Z0-9]{4,20}$/.test(savedCode)?savedCode:"";
 }
+getPendingReferralCode();
 const $=id=>document.getElementById(id);
 
 function showMessage(message,error=false){
@@ -468,9 +477,18 @@ $("authBtn").addEventListener("click",async()=>{
     if(registerMode){
       const fullName=$("fullName").value.trim(),phone=$("phone").value.trim();
       if(!fullName||!phone)throw new Error("Enter your full name and phone number.");
-      const referralCode=(localStorage.getItem(REFERRAL_STORAGE_KEY)||"").trim().toUpperCase();
-      const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:fullName,phone,referral_code:referralCode||null}}});
+      const referralCode=getPendingReferralCode();
+      const {data,error}=await db.auth.signUp({
+        email,
+        password,
+        options:{data:{
+          full_name:fullName,
+          phone,
+          referral_code:referralCode||null
+        }}
+      });
       if(error)throw error;
+      // Remove the saved code only after Supabase confirms account creation.
       localStorage.removeItem(REFERRAL_STORAGE_KEY);
       if(!data.session || !data.user){
         throw new Error("Your account was created but Supabase did not start a login session. Check that Confirm Email is OFF in Supabase Authentication settings, then try logging in.");
