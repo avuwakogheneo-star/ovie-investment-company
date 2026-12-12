@@ -106,10 +106,6 @@ footer{text-align:center;padding:25px;color:#777}
 .password-wrap input{width:100%;margin:0;padding-right:58px}
 .password-toggle{position:absolute;right:7px;top:50%;transform:translateY(-50%);margin:0;padding:8px 10px;background:transparent;color:#6b3034;font-size:19px;line-height:1;border:0}
 .password-toggle:hover{background:#fff0f0;filter:none}
-#verificationPanel{margin-top:18px;padding:18px;border:1px solid #f0d0d0;border-radius:12px;background:#fffafa}
-#verificationPanel h3{margin:0 0 8px;color:#8f1018}
-#verificationPanel input{letter-spacing:7px;text-align:center;font-size:22px;font-weight:700}
-#verifyEmailBtn,#resendCodeBtn{width:100%;margin:5px 0}
 .auth-form #authBtn{margin:14px 0 5px;padding:14px;border-radius:10px;font-size:15px;
   background:linear-gradient(100deg,#bd111b,#ed252d);box-shadow:0 7px 16px rgba(190,15,25,.2)}
 .auth-form #switchText{margin:15px 0 10px;text-align:center}
@@ -157,16 +153,7 @@ footer{text-align:center;padding:25px;color:#777}
   </div>
   <button id="authBtn" style="width:100%">Login</button>
   <p id="switchText" class="muted">Don't have an account? <a href="#" id="switchAuth">Register here</a></p>
-  <p class="muted">New accounts must verify their email address before login.</p>
-</div>
-<div id="verificationPanel" class="hidden">
-  <h3>Verify your email</h3>
-  <p class="muted">We sent a 6-digit verification code to <b id="verificationEmail"></b>. Enter the code below to activate your account.</p>
-  <label for="emailOtp">6-digit verification code</label>
-  <input id="emailOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
-  <button type="button" id="verifyEmailBtn">Verify email</button>
-  <button type="button" id="resendCodeBtn" class="secondary">Resend code</button>
-  <p class="muted">Check your inbox and spam folder. The code may expire, so use the newest code.</p>
+  <p class="muted">Create an account and log in immediately. Use an email address you own to protect account recovery.</p>
 </div>
 </div>
 <div class="auth-footnote">A simple, secure member experience</div>
@@ -440,20 +427,9 @@ function showAuthMode(){
   $("authBtn").textContent=registerMode?"Register":"Login";
   $("registerFields").classList.toggle("hidden",!registerMode);
   $("authControls").classList.remove("hidden");
-  $("verificationPanel").classList.add("hidden");
   $("switchText").innerHTML=registerMode?'Already have an account? <a href="#" id="switchAuth">Login here</a>':"Don&#39;t have an account? <a href=\"#\" id=\"switchAuth\">Register here</a>";
   $("switchAuth").addEventListener("click",e=>{e.preventDefault();registerMode=!registerMode;showAuthMode();clearMessage();});
 }
-function showVerificationPanel(email){
-  $("authControls").classList.add("hidden");
-  $("verificationPanel").classList.remove("hidden");
-  $("verificationEmail").textContent=email;
-  $("emailOtp").value="";
-  localStorage.setItem("cocacola_pending_verification_email",email);
-  $("authTitle").textContent="Check your email";
-  $("emailOtp").focus();
-}
-
 $("togglePassword").addEventListener("click",()=>{
   const input=$("password"),visible=input.type==="password";
   input.type=visible?"text":"password";
@@ -462,38 +438,6 @@ $("togglePassword").addEventListener("click",()=>{
   $("togglePassword").setAttribute("aria-pressed",String(visible));
 });
 
-$("emailOtp").addEventListener("input",()=>{$("emailOtp").value=$("emailOtp").value.replace(/\D/g,"").slice(0,6);});
-
-$("verifyEmailBtn").addEventListener("click",async()=>{
-  clearMessage();
-  const email=localStorage.getItem("cocacola_pending_verification_email")||$("verificationEmail").textContent.trim();
-  const token=$("emailOtp").value.replace(/\D/g,"").slice(0,6);
-  if(!email)return showMessage("Enter your email address again and register to request a code.",true);
-  if(token.length!==6)return showMessage("Enter the complete 6-digit code from your email.",true);
-  $("verifyEmailBtn").disabled=true;
-  try{
-    const {data,error}=await db.auth.verifyOtp({email,token,type:"signup"});
-    if(error)throw error;
-    localStorage.removeItem("cocacola_pending_verification_email");
-    showMessage("Email verified successfully. Your account is now active.");
-    if(data.user)await loadDashboard(data.user);
-    else{registerMode=false;showAuthMode();showMessage("Email verified. Please log in.");}
-  }catch(e){showMessage(e.message||"Email verification failed. Check the code and try again.",true);}
-  finally{$("verifyEmailBtn").disabled=false;}
-});
-
-$("resendCodeBtn").addEventListener("click",async()=>{
-  clearMessage();
-  const email=localStorage.getItem("cocacola_pending_verification_email")||$("verificationEmail").textContent.trim();
-  if(!email)return showMessage("No pending email address was found. Please register again.",true);
-  $("resendCodeBtn").disabled=true;
-  try{
-    const {error}=await db.auth.resend({type:"signup",email});
-    if(error)throw error;
-    showMessage("A new verification code has been sent. Use the newest code.");
-  }catch(e){showMessage(e.message||"Could not resend the code. Please try again later.",true);}
-  finally{$("resendCodeBtn").disabled=false;}
-});
 function closeBonusModal(){
   $("bonusModal").classList.add("hidden");
   if(currentUser) localStorage.setItem("cocacola_bonus_seen_"+currentUser.id,"yes");
@@ -528,10 +472,11 @@ $("authBtn").addEventListener("click",async()=>{
       const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:fullName,phone,referral_code:referralCode||null}}});
       if(error)throw error;
       localStorage.removeItem(REFERRAL_STORAGE_KEY);
-      if(!data.session){
-        showVerificationPanel(email);
-        showMessage("Registration submitted. Enter the 6-digit code sent to your email to activate your account.");
-      }else{showMessage("Account created successfully.");await loadDashboard(data.user);}
+      if(!data.session || !data.user){
+        throw new Error("Your account was created but Supabase did not start a login session. Check that Confirm Email is OFF in Supabase Authentication settings, then try logging in.");
+      }
+      showMessage("Account created successfully. Welcome to Coca-Cola Coin!");
+      await loadDashboard(data.user);
     }else{
       const {data,error}=await db.auth.signInWithPassword({email,password});
       if(error)throw error;await loadDashboard(data.user);
@@ -773,9 +718,8 @@ async function start(){
   if(error)return showMessage(error.message,true);
   if(data.session){try{await loadDashboard(data.session.user);}catch(e){showMessage(e.message,true);}}
 }
+localStorage.removeItem("cocacola_pending_verification_email");
 showAuthMode();
-const pendingVerificationEmail=localStorage.getItem("cocacola_pending_verification_email");
-if(pendingVerificationEmail)showVerificationPanel(pendingVerificationEmail);
 start();
 </script>
 </body>
