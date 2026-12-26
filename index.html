@@ -122,6 +122,49 @@ footer{text-align:center;padding:25px;color:#777}
   .auth-form{padding:24px 20px 15px}
   .auth-form h2{font-size:23px}
 }
+
+/* Christmas and New Year greeting popup */
+#seasonalGreeting{
+  position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;
+  padding:18px;background:rgba(12,0,2,.58);pointer-events:none;
+  animation:greetingFadeIn .35s ease both;
+}
+#seasonalGreeting.hidden{display:none!important}
+#seasonalGreeting .seasonal-card{
+  position:relative;overflow:hidden;width:min(460px,100%);padding:30px 25px 26px;
+  border:2px solid #f5d77c;border-radius:24px;text-align:center;color:#fff;
+  background:radial-gradient(circle at 50% 0%,#c92b36 0,#8f0717 48%,#39040b 100%);
+  box-shadow:0 18px 60px #0008,0 0 28px #f5d77c55;
+  animation:greetingPop .45s cubic-bezier(.2,.8,.2,1) both;
+}
+#seasonalGreeting .seasonal-card:before,
+#seasonalGreeting .seasonal-card:after{
+  content:"✦  ❄  ✧  ❄  ✦";position:absolute;left:0;right:0;color:#ffe7a4;
+  font-size:17px;letter-spacing:12px;opacity:.85;white-space:nowrap
+}
+#seasonalGreeting .seasonal-card:before{top:12px}
+#seasonalGreeting .seasonal-card:after{bottom:10px}
+#seasonalGreeting .seasonal-brand{
+  display:inline-block;margin:8px auto 15px;padding:7px 15px;border:1px solid #f5d77c;
+  border-radius:30px;color:#ffe7a4;font-size:11px;font-weight:900;letter-spacing:2px
+}
+#seasonalGreeting .seasonal-tree{font-size:38px;line-height:1.2;margin:5px 0 8px}
+#seasonalGreeting h2{margin:7px 0;color:#fff;font-size:clamp(27px,7vw,36px);line-height:1.12}
+#seasonalGreeting .seasonal-newyear{margin:10px 0 16px;color:#ffe08a;font-size:clamp(18px,5vw,23px);font-weight:900}
+#seasonalGreeting p{margin:9px auto;max-width:350px;color:#fff1e8;font-size:14px;line-height:1.6}
+#seasonalGreeting .seasonal-highlight{
+  margin:17px auto 15px;padding:12px 14px;border-radius:13px;
+  background:linear-gradient(135deg,#ffe9a8,#d9a83f);color:#690714;font-weight:900;
+  font-size:15px;box-shadow:inset 0 1px #fff9
+}
+#seasonalGreeting .seasonal-signoff{margin-top:15px;color:#ffe7a4;font-size:12px;font-weight:800;letter-spacing:.5px}
+@keyframes greetingFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes greetingPop{from{opacity:0;transform:translateY(12px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes greetingFadeOut{to{opacity:0;transform:scale(.97)}}
+@media(prefers-reduced-motion:reduce){
+  #seasonalGreeting,#seasonalGreeting .seasonal-card{animation:none}
+}
+
 </style>
 </head>
 <body>
@@ -286,6 +329,20 @@ footer{text-align:center;padding:25px;color:#777}
 </section>
 </main>
 
+
+<div id="seasonalGreeting" class="hidden" aria-hidden="true">
+  <div class="seasonal-card">
+    <div class="seasonal-tree" aria-hidden="true">🎄 ✨ 🎁</div>
+    <div class="seasonal-brand">COCA-COLA COIN</div>
+    <h2>Merry Christmas!</h2>
+    <div class="seasonal-newyear">Happy New Year in Advance!</div>
+    <p>Coca-Cola Coin warmly greets you this festive season.</p>
+    <p>May the coming year bring fresh opportunities, wiser choices and bigger goals.</p>
+    <div class="seasonal-highlight">Start the new year with smart money goals!</div>
+    <div class="seasonal-signoff">❤️ SEASON'S GREETINGS FROM COCA-COLA COIN</div>
+  </div>
+</div>
+
 <div id="bonusModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="bonusTitle">
   <div class="modal">
     <div class="modal-mark">C</div>
@@ -447,6 +504,21 @@ $("togglePassword").addEventListener("click",()=>{
   $("togglePassword").setAttribute("aria-pressed",String(visible));
 });
 
+
+let seasonalGreetingTimer=null;
+function showSeasonalGreeting(){
+  const popup=$("seasonalGreeting");
+  if(!popup)return;
+  if(seasonalGreetingTimer)clearTimeout(seasonalGreetingTimer);
+  popup.classList.remove("hidden");
+  popup.style.animation="greetingFadeIn .35s ease both";
+  seasonalGreetingTimer=setTimeout(()=>{
+    popup.style.animation="greetingFadeOut .35s ease forwards";
+    setTimeout(()=>popup.classList.add("hidden"),350);
+    seasonalGreetingTimer=null;
+  },4650);
+}
+
 function closeBonusModal(){
   $("bonusModal").classList.add("hidden");
   if(currentUser) localStorage.setItem("cocacola_bonus_seen_"+currentUser.id,"yes");
@@ -508,6 +580,7 @@ async function loadDashboard(user){
   const {data,error}=await db.from("profiles").select("id,full_name,phone,role,balance,created_at,referral_code,referred_by").eq("id",user.id).single();
   if(error)throw new Error("Could not load your profile: "+error.message);
   profile=data;
+  showSeasonalGreeting();
   $("authSection").classList.add("hidden");$("dashboard").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");
   $("welcome").textContent="Welcome, "+(profile.full_name||"Member");
   $("accountEmail").textContent=user.email||"";
@@ -738,6 +811,7 @@ async function start(){
 }
 localStorage.removeItem("cocacola_pending_verification_email");
 showAuthMode();
+showSeasonalGreeting();
 start();
 </script>
 </body>
